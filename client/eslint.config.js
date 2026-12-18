@@ -23,7 +23,15 @@ export default defineConfig([
       },
     },
     rules: {
-      'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
+      // motion: framer-motion is only used as <motion.div>, a JSX member the core rule does not count as a use
+      'no-unused-vars': ['error', { varsIgnorePattern: '^(motion|[A-Z_])' }],
+      // the three context files export their hook beside the provider (fast refresh reloads those files whole)
+      'react-refresh/only-export-components': ['error', { allowConstantExport: true, allowExportNames: ['useAuth', 'useLang', 'useNotifications'] }],
     },
+  },
+  {
+    // the build and test configs run in Node
+    files: ['*.config.js'],
+    languageOptions: { globals: globals.node },
   },
 ])

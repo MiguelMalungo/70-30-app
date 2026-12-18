@@ -4,20 +4,19 @@ import { useAuth } from '../../context/AuthContext';
 import { T, useLang } from '../../context/LanguageContext';
 import {
   Search, CalendarClock, User, ArrowRight, Star,
-  Clock, CheckCircle, AlertCircle, ChevronRight, Sparkles, Loader,
+  Clock, CheckCircle, AlertCircle, ChevronRight, Loader,
 } from 'lucide-react';
 import { bookingsAPI } from '../../services/api';
 import useAnalytics from '../../hooks/useAnalytics';
 import { CATEGORIES, MOCK_BOOKINGS, getLabel } from '../../data/mockData';
-import stepReceiveImg from '../../assets/images/step-receive.webp';
 import PageMeta from '../../components/ui/PageMeta';
 import './Dashboard.css';
 
 const STATUS_CONFIG = {
-  PENDING: { label: { pt: 'Pendente', en: 'Pending' }, color: 'warning', Icon: AlertCircle },
-  ACCEPTED: { label: { pt: 'Confirmado', en: 'Confirmed' }, color: 'success', Icon: CheckCircle },
-  COMPLETED: { label: { pt: 'Concluído', en: 'Completed' }, color: 'muted', Icon: CheckCircle },
-  CANCELLED: { label: { pt: 'Cancelado', en: 'Cancelled' }, color: 'danger', Icon: AlertCircle },
+  PENDING: { label: { pt: 'Pendente', en: 'Pending' }, color: 'warning', pill: 'pill--wait', Icon: AlertCircle },
+  ACCEPTED: { label: { pt: 'Confirmado', en: 'Confirmed' }, color: 'success', pill: 'pill--on', Icon: CheckCircle },
+  COMPLETED: { label: { pt: 'Concluído', en: 'Completed' }, color: 'muted', pill: 'pill--done', Icon: CheckCircle },
+  CANCELLED: { label: { pt: 'Cancelado', en: 'Cancelled' }, color: 'danger', pill: 'pill--off', Icon: AlertCircle },
 };
 
 /** Map a backend booking object → frontend card shape */
@@ -89,19 +88,18 @@ const Dashboard = () => {
   return (
     <div className="dashboard-page">
       <PageMeta title={lang === 'pt' ? 'Painel' : lang === 'sv' ? 'Instrumentpanel' : 'Dashboard'} />
-      {/* ── Welcome Banner ── */}
-      <section className="dash-hero">
-        <img src={stepReceiveImg} alt="" className="dash-hero-img" aria-hidden="true" loading="lazy" />
-        <div className="dash-hero-overlay" />
+
+      {/* ── Welcome ── */}
+      <section className="page-head dash-hero">
         <div className="container dash-hero-container">
-          <div className="dash-hero-inner">
-            <div className="dash-hero-text">
-              <div className="dash-overline">
+          <div className="bar bar--top" aria-hidden="true" />
+          <div className="page-head__in dash-hero-inner">
+            <div className="page-head__text dash-hero-text">
+              <p className="eyebrow dash-overline">
                 <T pt="Bem-vindo de volta" en="Welcome back" sv="Välkommen tillbaka" />
-              </div>
+              </p>
               <h1>
                 <T pt={`Olá, ${firstName}`} en={`Hello, ${firstName}`} sv={`Hej, ${firstName}`} />
-                <Sparkles size={22} className="dash-greeting-icon" />
               </h1>
               <p>
                 <T
@@ -111,16 +109,16 @@ const Dashboard = () => {
                 />
               </p>
             </div>
-            <div className="dash-hero-stats">
-              <div className="dash-stat">
+            <div className="stats dash-hero-stats">
+              <div className="stat dash-stat">
                 <strong>200+</strong>
                 <span><T pt="Serviços disponíveis" en="Services available" sv="Tjänster tillgängliga" /></span>
               </div>
-              <div className="dash-stat">
+              <div className="stat dash-stat">
                 <strong>4.8 ★</strong>
                 <span><T pt="Avaliação média" en="Average rating" sv="Genomsnittsbetyg" /></span>
               </div>
-              <div className="dash-stat">
+              <div className="stat dash-stat">
                 <strong>163</strong>
                 <span><T pt="Profissionais activos" en="Active professionals" sv="Aktiva proffs" /></span>
               </div>
@@ -134,28 +132,28 @@ const Dashboard = () => {
         <div className="container">
           <div className="dash-quick-actions">
             <Link to="/client/services" className="dash-action-card primary">
-              <div className="dash-action-icon"><Search size={28} /></div>
+              <div className="dash-action-icon"><Search size={26} aria-hidden="true" /></div>
               <div className="dash-action-text">
-                <h3><T pt="Pedir um serviço" en="Request a service" sv="Begär en tjänst" /></h3>
+                <h2><T pt="Pedir um serviço" en="Request a service" sv="Begär en tjänst" /></h2>
                 <p><T pt="Explora 12 categorias de serviços" en="Browse 12 service categories" sv="Bläddra bland 12 tjänstkategorier" /></p>
               </div>
-              <ArrowRight size={20} className="dash-action-arrow" />
+              <span className="dash-action-arrow" aria-hidden="true"><ArrowRight size={22} /></span>
             </Link>
             <Link to="/client/bookings" className="dash-action-card">
-              <div className="dash-action-icon"><CalendarClock size={28} /></div>
+              <div className="dash-action-icon"><CalendarClock size={26} aria-hidden="true" /></div>
               <div className="dash-action-text">
-                <h3><T pt="As minhas marcações" en="My bookings" sv="Mina bokningar" /></h3>
+                <h2><T pt="As minhas marcações" en="My bookings" sv="Mina bokningar" /></h2>
                 <p><T pt="Ver o historial e estado das marcações" en="View booking history and status" sv="Visa bokningshistorik och status" /></p>
               </div>
-              <ArrowRight size={20} className="dash-action-arrow" />
+              <span className="dash-action-arrow" aria-hidden="true"><ArrowRight size={22} /></span>
             </Link>
             <Link to="/client/profile" className="dash-action-card">
-              <div className="dash-action-icon"><User size={28} /></div>
+              <div className="dash-action-icon"><User size={26} aria-hidden="true" /></div>
               <div className="dash-action-text">
-                <h3><T pt="O meu perfil" en="My profile" sv="Min profil" /></h3>
+                <h2><T pt="O meu perfil" en="My profile" sv="Min profil" /></h2>
                 <p><T pt="Actualiza os teus dados e preferências" en="Update your details and preferences" sv="Uppdatera dina uppgifter" /></p>
               </div>
-              <ArrowRight size={20} className="dash-action-arrow" />
+              <span className="dash-action-arrow" aria-hidden="true"><ArrowRight size={22} /></span>
             </Link>
           </div>
         </div>
@@ -166,7 +164,7 @@ const Dashboard = () => {
         <section className="dash-bookings-section">
           <div className="container">
             <div className="dash-loading">
-              <Loader size={24} className="spin" />
+              <Loader size={24} className="spin" aria-hidden="true" />
               <T pt="A carregar reservas…" en="Loading bookings…" sv="Laddar bokningar…" />
             </div>
           </div>
@@ -176,8 +174,8 @@ const Dashboard = () => {
           <div className="container">
             <div className="dash-section-header">
               <h2><T pt="Próximas marcações" en="Upcoming bookings" sv="Kommande bokningar" /></h2>
-              <Link to="/client/bookings" className="dash-see-all">
-                <T pt="Ver todas" en="See all" sv="Se alla" /> <ChevronRight size={16} />
+              <Link to="/client/bookings" className="link dash-see-all">
+                <T pt="Ver todas" en="See all" sv="Se alla" /> <ChevronRight size={18} aria-hidden="true" />
               </Link>
             </div>
             <div className="dash-bookings-list">
@@ -185,9 +183,9 @@ const Dashboard = () => {
                 const cfg = STATUS_CONFIG[booking.status];
                 return (
                   <div key={booking.id} className="dash-booking-card">
-                    <div className="dash-booking-avatar">
+                    <div className="avatar dash-booking-avatar">
                       {booking.professionalAvatar
-                        ? <img src={booking.professionalAvatar} alt={booking.professionalName} loading="lazy" />
+                        ? <img src={booking.professionalAvatar} alt="" loading="lazy" />
                         : <span>{booking.professionalInitials}</span>
                       }
                     </div>
@@ -199,13 +197,13 @@ const Dashboard = () => {
                         {booking.professionalName} · {getLabel(booking.categoryLabel, lang)}
                       </div>
                       <div className="dash-booking-meta">
-                        <Clock size={13} />
+                        <Clock size={14} aria-hidden="true" />
                         <span>{formatDate(booking.date)} · {booking.time}</span>
                       </div>
                     </div>
                     <div className="dash-booking-right">
-                      <div className={`dash-status-badge status-${cfg.color}`}>
-                        <cfg.Icon size={12} />
+                      <div className={`pill ${cfg.pill} dash-status-badge status-${cfg.color}`}>
+                        <cfg.Icon size={12} aria-hidden="true" />
                         {getLabel(cfg.label, lang)}
                       </div>
                       <div className="dash-booking-price">€{booking.price.toFixed(2)}</div>
@@ -223,8 +221,8 @@ const Dashboard = () => {
         <div className="container">
           <div className="dash-section-header">
             <h2><T pt="Categorias populares" en="Popular categories" sv="Populära kategorier" /></h2>
-            <Link to="/client/services" className="dash-see-all">
-              <T pt="Ver todas" en="See all" sv="Se alla" /> <ChevronRight size={16} />
+            <Link to="/client/services" className="link dash-see-all">
+              <T pt="Ver todas" en="See all" sv="Se alla" /> <ChevronRight size={18} aria-hidden="true" />
             </Link>
           </div>
           <div className="dash-categories-grid">
@@ -234,17 +232,13 @@ const Dashboard = () => {
                 to={`/client/services/${cat.slug}`}
                 className="dash-cat-card"
               >
-                <div className="dash-cat-img">
-                  <img src={cat.image} alt={getLabel(cat.name, lang)} loading="lazy" />
-                  <div className="dash-cat-overlay" />
-                </div>
-                <div className="dash-cat-icon"><cat.Icon size={20} /></div>
-                <div className="dash-cat-info">
+                <span className="dash-cat-icon" aria-hidden="true"><cat.Icon size={22} /></span>
+                <span className="dash-cat-info">
                   <span className="dash-cat-name">{getLabel(cat.name, lang)}</span>
                   <span className="dash-cat-price">
                     <T pt="A partir de" en="From" sv="Från" /> €{cat.startingFrom.toFixed(2)}
                   </span>
-                </div>
+                </span>
               </Link>
             ))}
           </div>
@@ -252,22 +246,20 @@ const Dashboard = () => {
       </section>
 
       {/* ── Trust Strip ── */}
-      <section className="dash-trust-strip">
+      <section className="facts dash-trust-strip">
         <div className="container">
-          <div className="dash-trust-items">
-            <div className="dash-trust-item">
-              <Star size={18} fill="currentColor" />
-              <span><T pt="4.8 de avaliação média" en="4.8 average rating" sv="4.8 genomsnittsbetyg" /></span>
+          <div className="facts__in dash-trust-items">
+            <div className="facts__item dash-trust-item">
+              <Star size={20} fill="currentColor" aria-hidden="true" />
+              <strong><T pt="4.8 de avaliação média" en="4.8 average rating" sv="4.8 genomsnittsbetyg" /></strong>
             </div>
-            <div className="dash-trust-divider" />
-            <div className="dash-trust-item">
-              <CheckCircle size={18} />
-              <span><T pt="Profissionais 100% verificados" en="100% verified professionals" sv="100% verifierade proffs" /></span>
+            <div className="facts__item dash-trust-item">
+              <CheckCircle size={20} aria-hidden="true" />
+              <strong><T pt="Profissionais 100% verificados" en="100% verified professionals" sv="100% verifierade proffs" /></strong>
             </div>
-            <div className="dash-trust-divider" />
-            <div className="dash-trust-item">
-              <AlertCircle size={18} />
-              <span><T pt="Cancelamento gratuito até 24h" en="Free cancellation up to 24h" sv="Gratis avbokning upp till 24h" /></span>
+            <div className="facts__item dash-trust-item">
+              <AlertCircle size={20} aria-hidden="true" />
+              <strong><T pt="Cancelamento gratuito até 24h" en="Free cancellation up to 24h" sv="Gratis avbokning upp till 24h" /></strong>
             </div>
           </div>
         </div>

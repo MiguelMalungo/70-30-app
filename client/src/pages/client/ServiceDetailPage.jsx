@@ -9,6 +9,7 @@ import { CATEGORIES, SUBCATEGORIES, PROFESSIONALS, getLabel } from '../../data/m
 import { mentorSearchAPI } from '../../services/api';
 import useAnalytics, { AnalyticsEvents } from '../../hooks/useAnalytics';
 import PageMeta from '../../components/ui/PageMeta';
+import Button from '../../components/ui/Button';
 import './ServiceDetailPage.css';
 
 /* Map a backend mentor-search result → frontend pro card shape */
@@ -122,7 +123,7 @@ const ServiceDetailPage = () => {
 
   if (!cat || !service) {
     return (
-      <div className="sdp-not-found container">
+      <div className="sdp-not-found container empty">
         <h2><T pt="Serviço não encontrado." en="Service not found." sv="Tjänst ej hittad." /></h2>
         <Link to={`/client/services/${category || ''}`} className="btn-primary">
           <T pt="← Voltar" en="← Back" sv="← Tillbaka" />
@@ -139,18 +140,24 @@ const ServiceDetailPage = () => {
   return (
     <div className="service-detail-page">
       <PageMeta title={serviceLabel || (lang === 'pt' ? 'Detalhes' : lang === 'sv' ? 'Detaljer' : 'Details')} />
+
+      <section className="page-head sdp-head">
+        <div className="container">
+          <div className="bar bar--top" aria-hidden="true" />
+          <div className="page-head__text sdp-header">
+            <Link to={`/client/services/${category}`} className="eyebrow sdp-category-tag">
+              <cat.Icon size={18} aria-hidden="true" />
+              {getLabel(cat.name, lang)}
+            </Link>
+            <h1>{getLabel(service.name, lang)}</h1>
+          </div>
+        </div>
+      </section>
+
       <div className="container">
         <div className="sdp-layout">
           {/* ── Main Content ── */}
           <div className="sdp-main">
-            <div className="sdp-header">
-              <div className="sdp-header-icon"><cat.Icon size={24} /></div>
-              <div>
-                <div className="sdp-category-tag">{getLabel(cat.name, lang)}</div>
-                <h1>{getLabel(service.name, lang)}</h1>
-              </div>
-            </div>
-
             {/* Description */}
             <div className="sdp-section">
               <h2><T pt="Sobre este serviço" en="About this service" sv="Om denna tjänst" /></h2>
@@ -163,7 +170,7 @@ const ServiceDetailPage = () => {
               <ul className="sdp-included-list">
                 {(getLabel(service.included, lang) || []).map((item, i) => (
                   <li key={i}>
-                    <CheckCircle size={16} className="sdp-check" />
+                    <CheckCircle size={18} className="sdp-check" aria-hidden="true" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -176,7 +183,7 @@ const ServiceDetailPage = () => {
               <ul className="sdp-excluded-list">
                 {(getLabel(service.notIncluded, lang) || []).map((item, i) => (
                   <li key={i}>
-                    <XCircle size={16} className="sdp-x" />
+                    <XCircle size={18} className="sdp-x" aria-hidden="true" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -194,13 +201,13 @@ const ServiceDetailPage = () => {
               <div className="sdp-reviews-list">
                 {serviceReviews.map(review => (
                   <div key={review.id} className="sdp-review-card">
-                    <div className="sdp-review-avatar">{review.initials}</div>
+                    <div className="avatar sdp-review-avatar" aria-hidden="true">{review.initials}</div>
                     <div className="sdp-review-body">
                       <div className="sdp-review-top">
                         <strong>{review.name}</strong>
-                        <div className="sdp-review-stars">
+                        <div className="sdp-review-stars" role="img" aria-label={`${review.rating}/5`}>
                           {[...Array(review.rating)].map((_, i) => (
-                            <Star key={i} size={13} fill="currentColor" />
+                            <Star key={i} size={14} fill="currentColor" aria-hidden="true" />
                           ))}
                         </div>
                         <span className="sdp-review-date">
@@ -220,13 +227,13 @@ const ServiceDetailPage = () => {
 
           {/* ── Sidebar ── */}
           <aside className="sdp-sidebar">
-            <div className="sdp-price-box">
+            <div className="panel sdp-price-box">
               <div className="sdp-price-label">
                 <T pt="A partir de" en="Starting from" sv="Från" />
               </div>
               <div className="sdp-price-value">€{service.price.toFixed(2)}</div>
               <div className="sdp-duration-pill">
-                <Clock size={14} />
+                <Clock size={16} aria-hidden="true" />
                 {getLabel(service.duration, lang)}
               </div>
               <p className="sdp-price-note">
@@ -236,27 +243,27 @@ const ServiceDetailPage = () => {
                   sv="Fast pris. Inga överraskningar. Bekräftat innan start."
                 />
               </p>
-              <button
+              <Button
+                block
                 className="sdp-book-btn"
                 onClick={() => handleBookNow(null)}
               >
-                <CalendarClock size={18} />
                 <T pt="Reservar agora" en="Book now" sv="Boka nu" />
-              </button>
-              <div className="sdp-trust-badges">
-                <div className="sdp-trust-badge">
-                  <ShieldCheck size={15} />
+              </Button>
+              <ul className="sdp-trust-badges">
+                <li className="sdp-trust-badge">
+                  <ShieldCheck size={17} aria-hidden="true" />
                   <T pt="100% Verificado" en="100% Verified" sv="100% Verifierad" />
-                </div>
-                <div className="sdp-trust-badge">
-                  <CalendarClock size={15} />
+                </li>
+                <li className="sdp-trust-badge">
+                  <CalendarClock size={17} aria-hidden="true" />
                   <T pt="Cancelamento gratuito" en="Free cancellation" sv="Gratis avbokning" />
-                </div>
-                <div className="sdp-trust-badge">
-                  <Headphones size={15} />
+                </li>
+                <li className="sdp-trust-badge">
+                  <Headphones size={17} aria-hidden="true" />
                   <T pt="Suporte 24/7" en="24/7 Support" sv="Support 24/7" />
-                </div>
-              </div>
+                </li>
+              </ul>
             </div>
           </aside>
         </div>
@@ -268,7 +275,7 @@ const ServiceDetailPage = () => {
           </h2>
           {loadingPros ? (
             <div className="sdp-pros-loading">
-              <Loader size={24} className="sdp-spinner" />
+              <Loader size={24} className="sdp-spinner spin" aria-hidden="true" />
               <T pt="A procurar profissionais..." en="Searching professionals..." sv="Söker proffs..." />
             </div>
           ) : availablePros.length === 0 ? (
@@ -283,9 +290,9 @@ const ServiceDetailPage = () => {
             <div className="sdp-pros-grid">
               {availablePros.map(pro => (
                 <div key={pro.id} className="sdp-pro-card">
-                  <div className="sdp-pro-avatar">
+                  <div className="avatar avatar--lg sdp-pro-avatar">
                     {pro.avatar
-                      ? <img src={pro.avatar} alt={pro.name} loading="lazy" />
+                      ? <img src={pro.avatar} alt="" loading="lazy" />
                       : <span>{pro.initials}</span>
                     }
                   </div>
@@ -294,21 +301,22 @@ const ServiceDetailPage = () => {
                     <div className="sdp-pro-location">{pro.location}</div>
                     <div className="sdp-pro-meta">
                       <span className="sdp-pro-rating">
-                        <Star size={12} fill="currentColor" /> {pro.rating}
+                        <Star size={14} fill="currentColor" aria-hidden="true" /> {pro.rating}
                       </span>
                       <span className="sdp-pro-reviews">({pro.reviewCount})</span>
-                      <span className="sdp-pro-badge badge-{pro.badge.toLowerCase()}">
+                      <span className="tag sdp-pro-badge">
                         {pro.badge}
                       </span>
                     </div>
                     <div className="sdp-pro-price">€{pro.pricePerHour}/h</div>
                   </div>
                   <button
-                    className="sdp-pro-book-btn"
+                    type="button"
+                    className="btn-solid btn-sm sdp-pro-book-btn"
                     onClick={() => handleBookNow(pro.id)}
                   >
                     <T pt="Reservar" en="Book" sv="Boka" />
-                    <ArrowRight size={14} />
+                    <ArrowRight size={16} aria-hidden="true" />
                   </button>
                 </div>
               ))}

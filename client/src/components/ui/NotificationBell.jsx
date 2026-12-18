@@ -6,43 +6,48 @@ import './NotificationBell.css';
 
 const TYPE_ICONS = { booking: CalendarCheck, message: MessageSquare, escrow: CreditCard, review: Star };
 
-const NotificationBell = ({ scrolled = false }) => {
+const NotificationBell = () => {
   const { notifications, unreadCount, markRead, markAllRead } = useNotifications();
   const { lang } = useLang();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
-  const btnRef = useRef(null);
-  const [dropStyle, setDropStyle] = useState({});
 
   useEffect(() => {
     const handler = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    const onKey = (e) => { if (e.key === 'Escape') setOpen(false); };
     document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', handler);
+      document.removeEventListener('keydown', onKey);
+    };
   }, []);
 
-  useEffect(() => {
-    if (open && btnRef.current) {
-      const rect = btnRef.current.getBoundingClientRect();
-      setDropStyle({ top: rect.bottom + 8 });
-    }
-  }, [open]);
+  const label = { pt: 'Notificações', en: 'Notifications', sv: 'Notifikationer' }[lang] ?? 'Notifications';
 
   return (
     <div className="notif-bell-wrap" ref={ref}>
-      <button className={`notif-bell-btn ${scrolled ? 'notif-bell-dark' : 'notif-bell-light'}`} ref={btnRef} onClick={() => setOpen(!open)}>
-        <Bell size={18} />
-        {unreadCount > 0 && <span className="notif-bell-badge">{unreadCount}</span>}
+      <button
+        type="button"
+        className="iconbtn notif-bell-btn"
+        onClick={() => setOpen(!open)}
+        aria-label={unreadCount > 0 ? `${label}: ${unreadCount}` : label}
+        aria-expanded={open}
+        aria-haspopup="true"
+      >
+        <Bell size={18} aria-hidden="true" />
+        {unreadCount > 0 && <span className="notif-bell-badge" aria-hidden="true">{unreadCount}</span>}
       </button>
 
       {open && (
-        <div className="notif-dropdown" style={dropStyle}>
+        <div className="notif-dropdown">
           <div className="notif-dropdown-header">
             <span className="notif-dropdown-title">
-              <Bell size={15} /> <T pt="Notificações" en="Notifications" sv="Notifikationer" />
+              <T pt="Notificações" en="Notifications" sv="Notifikationer" />
             </span>
             {unreadCount > 0 && (
-              <button className="notif-mark-all" onClick={markAllRead}>
-                <Check size={12} /> <T pt="Marcar todas" en="Mark all read" sv="Markera alla" />
+              <button type="button" className="textbtn notif-mark-all" onClick={markAllRead}>
+                <Check size={14} aria-hidden="true" /> <T pt="Marcar todas" en="Mark all read" sv="Markera alla" />
               </button>
             )}
           </div>
@@ -53,15 +58,16 @@ const NotificationBell = ({ scrolled = false }) => {
               const msg = lang === 'pt' ? n.msgPt : lang === 'sv' ? n.msgSv : n.msgEn;
               return (
                 <button
+                  type="button"
                   key={n.id}
                   className={`notif-item ${n.read ? '' : 'unread'}`}
                   onClick={() => { markRead(n.id); }}
                 >
-                  <div className={`notif-item-icon notif-type-${n.type}`}><Icon size={16} /></div>
-                  <div className="notif-item-body">
+                  <span className={`notif-item-icon notif-type-${n.type}`}><Icon size={16} aria-hidden="true" /></span>
+                  <span className="notif-item-body">
                     <span className="notif-item-title">{title}</span>
                     <span className="notif-item-msg">{msg}</span>
-                  </div>
+                  </span>
                   <span className="notif-item-time">{n.time}</span>
                 </button>
               );

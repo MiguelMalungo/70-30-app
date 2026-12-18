@@ -1,15 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import stepSchedule from '../../assets/images/step-schedule.webp';
 import {
   Calendar, Clock, MapPin, Star, X, ChevronRight,
-  CheckCircle, XCircle, AlertCircle, Hourglass, MessageSquare, Loader,
+  CheckCircle, XCircle, Hourglass, Loader,
 } from 'lucide-react';
 import { T, useLang } from '../../context/LanguageContext';
 import { bookingsAPI, reviewsAPI } from '../../services/api';
 import useAnalytics, { AnalyticsEvents } from '../../hooks/useAnalytics';
 import { MOCK_BOOKINGS, CATEGORIES, getLabel } from '../../data/mockData';
 import PageMeta from '../../components/ui/PageMeta';
+import Button from '../../components/ui/Button';
+import Dialog from '../../components/ui/Dialog';
+import StarInput from '../../components/ui/StarInput';
 import './MyBookingsPage.css';
 
 /* ── Tab definitions ── */
@@ -23,11 +25,11 @@ const TABS = [
 
 /* ── Status config ── */
 const STATUS_CONFIG = {
-  PENDING:   { icon: Hourglass,    cls: 'status-pending',   pt: 'Pendente',  en: 'Pending',   sv: 'Väntande' },
-  ACCEPTED:  { icon: Calendar,     cls: 'status-upcoming',  pt: 'Confirmada', en: 'Confirmed', sv: 'Bekräftad' },
-  COMPLETED: { icon: CheckCircle,  cls: 'status-completed', pt: 'Concluída', en: 'Completed', sv: 'Slutförd' },
-  CANCELLED: { icon: XCircle,      cls: 'status-cancelled', pt: 'Cancelada', en: 'Cancelled', sv: 'Avbokad' },
-  REJECTED:  { icon: XCircle,      cls: 'status-cancelled', pt: 'Rejeitada', en: 'Rejected',  sv: 'Avvisad' },
+  PENDING:   { icon: Hourglass,    cls: 'pill--wait status-pending',   pt: 'Pendente',  en: 'Pending',   sv: 'Väntande' },
+  ACCEPTED:  { icon: Calendar,     cls: 'pill--on status-upcoming',    pt: 'Confirmada', en: 'Confirmed', sv: 'Bekräftad' },
+  COMPLETED: { icon: CheckCircle,  cls: 'pill--done status-completed', pt: 'Concluída', en: 'Completed', sv: 'Slutförd' },
+  CANCELLED: { icon: XCircle,      cls: 'pill--off status-cancelled',  pt: 'Cancelada', en: 'Cancelled', sv: 'Avbokad' },
+  REJECTED:  { icon: XCircle,      cls: 'pill--off status-cancelled',  pt: 'Rejeitada', en: 'Rejected',  sv: 'Avvisad' },
 };
 
 /** Map a backend booking object → frontend card shape */
@@ -61,7 +63,6 @@ const MyBookingsPage = () => {
   const [activeTab, setActiveTab] = useState('ALL');
   const [reviewBooking, setReviewBooking] = useState(null);
   const [reviewRating, setReviewRating] = useState(0);
-  const [reviewHover, setReviewHover] = useState(0);
   const [reviewText, setReviewText] = useState('');
   const [reviewedIds, setReviewedIds] = useState(new Set());
   const [cancelConfirm, setCancelConfirm] = useState(null);
@@ -147,25 +148,30 @@ const MyBookingsPage = () => {
   return (
     <div className="bookings-page">
       <PageMeta title={lang === 'pt' ? 'Reservas' : lang === 'sv' ? 'Bokningar' : 'Bookings'} />
-      {/* Hero */}
-      <div className="mbp-hero">
-        <img src={stepSchedule} alt="" className="mbp-hero-img" aria-hidden="true" loading="lazy" />
-        <div className="mbp-hero-overlay" />
-        <div className="mbp-hero-content container">
-          <h1 className="mbp-hero-title"><T pt="As minhas reservas" en="My bookings" sv="Mina bokningar" /></h1>
-          <p className="mbp-hero-sub">
-            <T pt="Gere e acompanha todos os teus serviços agendados." en="Manage and track all your scheduled services." sv="Hantera och spåra alla dina schemalagda tjänster." />
-          </p>
-          <Link to="/client/services" className="mbp-hero-btn">
-            <T pt="+ Nova reserva" en="+ New booking" sv="+ Ny bokning" />
-          </Link>
-        </div>
-      </div>
 
-      <div className="container">
+      <section className="page-head mbp-hero">
+        <div className="container">
+          <div className="bar bar--top" aria-hidden="true" />
+          <div className="page-head__in mbp-hero-content">
+            <div className="page-head__text">
+              <h1 className="mbp-hero-title"><T pt="As minhas reservas" en="My bookings" sv="Mina bokningar" /></h1>
+              <p className="mbp-hero-sub">
+                <T pt="Gere e acompanha todos os teus serviços agendados." en="Manage and track all your scheduled services." sv="Hantera och spåra alla dina schemalagda tjänster." />
+              </p>
+            </div>
+            <div className="page-head__aside">
+              <Button as={Link} to="/client/services" className="mbp-hero-btn">
+                <T pt="+ Nova reserva" en="+ New booking" sv="+ Ny bokning" />
+              </Button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="container mbp-body">
 
         {/* Tabs */}
-        <div className="mbp-tabs">
+        <div className="chips mbp-tabs">
           {TABS.map(tab => {
             const count = tab.key === 'ALL'
               ? bookings.length
@@ -173,11 +179,13 @@ const MyBookingsPage = () => {
             return (
               <button
                 key={tab.key}
-                className={`mbp-tab ${activeTab === tab.key ? 'active' : ''}`}
+                type="button"
+                className={`chip mbp-tab ${activeTab === tab.key ? 'active' : ''}`}
+                aria-pressed={activeTab === tab.key}
                 onClick={() => setActiveTab(tab.key)}
               >
                 {tab[lang] || tab.en}
-                {count > 0 && <span className="mbp-tab-count">{count}</span>}
+                {count > 0 && <span className="chip__n mbp-tab-count">{count}</span>}
               </button>
             );
           })}
@@ -185,13 +193,13 @@ const MyBookingsPage = () => {
 
         {/* Booking list */}
         {loading ? (
-          <div className="mbp-empty">
-            <Loader size={32} className="spin" />
+          <div className="empty mbp-empty">
+            <Loader size={32} className="spin" aria-hidden="true" />
             <h3><T pt="A carregar reservas…" en="Loading bookings…" sv="Laddar bokningar…" /></h3>
           </div>
         ) : filtered.length === 0 ? (
-          <div className="mbp-empty">
-            <Calendar size={48} strokeWidth={1.5} />
+          <div className="empty mbp-empty">
+            <Calendar size={48} strokeWidth={1.5} aria-hidden="true" />
             <h3><T pt="Nenhuma reserva encontrada" en="No bookings found" sv="Inga bokningar hittades" /></h3>
             <p>
               <T
@@ -213,18 +221,18 @@ const MyBookingsPage = () => {
               const isReviewed = booking.reviewed || reviewedIds.has(booking.id);
 
               return (
-                <div key={booking.id} className={`mbp-card ${booking.status.toLowerCase()}`}>
+                <article key={booking.id} className={`panel mbp-card ${booking.status.toLowerCase()}`}>
                   {/* Card header */}
                   <div className="mbp-card-header">
-                    <div className="mbp-cat-icon">
-                      {CatIcon && <CatIcon size={20} />}
+                    <div className="mbp-cat-icon" aria-hidden="true">
+                      {CatIcon && <CatIcon size={22} />}
                     </div>
                     <div className="mbp-card-info">
-                      <span className="mbp-service-name">{getLabel(booking.serviceLabel, lang)}</span>
+                      <h2 className="mbp-service-name">{getLabel(booking.serviceLabel, lang)}</h2>
                       <span className="mbp-cat-name">{getLabel(booking.categoryLabel, lang)}</span>
                     </div>
-                    <div className={`mbp-status-badge ${cfg.cls}`}>
-                      <StatusIcon size={13} />
+                    <div className={`pill mbp-status-badge ${cfg.cls}`}>
+                      <StatusIcon size={13} aria-hidden="true" />
                       {cfg[lang] || cfg.en}
                     </div>
                   </div>
@@ -232,9 +240,9 @@ const MyBookingsPage = () => {
                   {/* Card body */}
                   <div className="mbp-card-body">
                     <div className="mbp-pro-row">
-                      <div className="mbp-pro-avatar">
+                      <div className="avatar avatar--sm mbp-pro-avatar">
                         {booking.professionalAvatar
-                          ? <img src={booking.professionalAvatar} alt={booking.professionalName} loading="lazy" />
+                          ? <img src={booking.professionalAvatar} alt="" loading="lazy" />
                           : <span>{booking.professionalInitials}</span>
                         }
                       </div>
@@ -243,15 +251,15 @@ const MyBookingsPage = () => {
 
                     <div className="mbp-meta-grid">
                       <div className="mbp-meta-item">
-                        <Calendar size={14} />
+                        <Calendar size={16} aria-hidden="true" />
                         <span>{formatDate(booking.date)}</span>
                       </div>
                       <div className="mbp-meta-item">
-                        <Clock size={14} />
+                        <Clock size={16} aria-hidden="true" />
                         <span>{booking.time}</span>
                       </div>
                       <div className="mbp-meta-item">
-                        <MapPin size={14} />
+                        <MapPin size={16} aria-hidden="true" />
                         <span>{booking.address}</span>
                       </div>
                     </div>
@@ -267,38 +275,39 @@ const MyBookingsPage = () => {
                     <div className="mbp-actions">
                       {booking.status === 'PENDING' && (
                         <button
-                          className="mbp-btn-cancel"
+                          type="button"
+                          className="btn-danger btn-sm mbp-btn-cancel"
                           onClick={() => setCancelConfirm(booking)}
                         >
-                          <X size={14} />
+                          <X size={16} aria-hidden="true" />
                           <T pt="Cancelar" en="Cancel" sv="Avboka" />
                         </button>
                       )}
                       {booking.status === 'COMPLETED' && !isReviewed && booking.canReview && (
                         <button
-                          className="mbp-btn-review"
+                          type="button"
+                          className="btn-solid btn-sm mbp-btn-review"
                           onClick={() => { setReviewBooking(booking); setReviewRating(0); setReviewText(''); }}
                         >
-                          <Star size={14} />
+                          <Star size={16} aria-hidden="true" />
                           <T pt="Avaliar" en="Leave review" sv="Lämna omdöme" />
                         </button>
                       )}
                       {booking.status === 'COMPLETED' && isReviewed && (
-                        <span className="mbp-reviewed-badge">
-                          <CheckCircle size={13} />
+                        <span className="pill pill--done mbp-reviewed-badge">
                           <T pt="Avaliado" en="Reviewed" sv="Omdöme lämnat" />
                         </span>
                       )}
                       <Link
                         to={`/client/services/${booking.categorySlug}`}
-                        className="mbp-btn-rebook"
+                        className="btn-ghost btn-sm mbp-btn-rebook"
                       >
                         <T pt="Reservar de novo" en="Book again" sv="Boka igen" />
-                        <ChevronRight size={14} />
+                        <ChevronRight size={16} aria-hidden="true" />
                       </Link>
                     </div>
                   </div>
-                </div>
+                </article>
               );
             })}
           </div>
@@ -307,104 +316,96 @@ const MyBookingsPage = () => {
 
       {/* ── Cancel Confirm Modal ── */}
       {cancelConfirm && (
-        <div className="mbp-modal-overlay" onClick={() => setCancelConfirm(null)}>
-          <div className="mbp-modal" onClick={e => e.stopPropagation()}>
-            <div className="mbp-modal-icon warn"><AlertCircle size={32} /></div>
-            <h3><T pt="Cancelar reserva?" en="Cancel booking?" sv="Avboka bokning?" /></h3>
-            <p>
-              <T
-                pt="Tens a certeza que queres cancelar esta reserva? Esta ação não pode ser desfeita."
-                en="Are you sure you want to cancel this booking? This action cannot be undone."
-                sv="Är du säker på att du vill avboka denna bokning? Åtgärden kan inte ångras."
-              />
-            </p>
-            <div className="mbp-modal-service">
-              {getLabel(cancelConfirm.serviceLabel, lang)} · {cancelConfirm.date} {cancelConfirm.time}
-            </div>
-            <div className="mbp-modal-actions">
-              <button className="mbp-modal-btn-secondary" onClick={() => setCancelConfirm(null)}>
-                <T pt="Voltar" en="Go back" sv="Tillbaka" />
-              </button>
-              <button
-                className="mbp-modal-btn-danger"
-                onClick={() => handleCancelBooking(cancelConfirm.id)}
-                disabled={actionLoading === cancelConfirm.id}
-              >
-                {actionLoading === cancelConfirm.id
-                  ? <Loader size={15} className="spin" />
-                  : <X size={15} />}
-                <T pt="Confirmar cancelamento" en="Confirm cancellation" sv="Bekräfta avbokning" />
-              </button>
-            </div>
+        <Dialog
+          className="mbp-modal"
+          onClose={() => setCancelConfirm(null)}
+          title={<T pt="Cancelar reserva?" en="Cancel booking?" sv="Avboka bokning?" />}
+          sub={
+            <T
+              pt="Tens a certeza que queres cancelar esta reserva? Esta ação não pode ser desfeita."
+              en="Are you sure you want to cancel this booking? This action cannot be undone."
+              sv="Är du säker på att du vill avboka denna bokning? Åtgärden kan inte ångras."
+            />
+          }
+        >
+          <div className="modal-line mbp-modal-service">
+            {getLabel(cancelConfirm.serviceLabel, lang)} · {cancelConfirm.date} {cancelConfirm.time}
           </div>
-        </div>
+          <div className="modal-actions mbp-modal-actions">
+            <button type="button" className="btn-ghost mbp-modal-btn-secondary" onClick={() => setCancelConfirm(null)}>
+              <T pt="Voltar" en="Go back" sv="Tillbaka" />
+            </button>
+            <button
+              type="button"
+              className="btn-danger mbp-modal-btn-danger"
+              onClick={() => handleCancelBooking(cancelConfirm.id)}
+              disabled={actionLoading === cancelConfirm.id}
+            >
+              {actionLoading === cancelConfirm.id
+                ? <Loader size={16} className="spin" aria-hidden="true" />
+                : <X size={16} aria-hidden="true" />}
+              <T pt="Confirmar cancelamento" en="Confirm cancellation" sv="Bekräfta avbokning" />
+            </button>
+          </div>
+        </Dialog>
       )}
 
       {/* ── Review Modal ── */}
       {reviewBooking && (
-        <div className="mbp-modal-overlay" onClick={() => setReviewBooking(null)}>
-          <div className="mbp-modal" onClick={e => e.stopPropagation()}>
-            <div className="mbp-modal-icon success"><MessageSquare size={28} /></div>
-            <h3><T pt="Avaliar serviço" en="Review service" sv="Betygsätt tjänst" /></h3>
-            <p className="mbp-modal-service">
-              {getLabel(reviewBooking.serviceLabel, lang)} · {reviewBooking.professionalName}
-            </p>
-
-            {/* Star selector */}
-            <div className="mbp-star-row">
-              {[1, 2, 3, 4, 5].map(n => (
-                <button
-                  key={n}
-                  className={`mbp-star-btn ${n <= (reviewHover || reviewRating) ? 'lit' : ''}`}
-                  onMouseEnter={() => setReviewHover(n)}
-                  onMouseLeave={() => setReviewHover(0)}
-                  onClick={() => setReviewRating(n)}
-                >
-                  <Star size={28} fill={n <= (reviewHover || reviewRating) ? 'currentColor' : 'none'} />
-                </button>
-              ))}
-            </div>
-            {reviewRating > 0 && (
-              <p className="mbp-star-label">
-                {reviewRating === 5 ? <T pt="Excelente!" en="Excellent!" sv="Utmärkt!" />
-                  : reviewRating === 4 ? <T pt="Muito bom" en="Very good" sv="Mycket bra" />
-                  : reviewRating === 3 ? <T pt="Satisfatório" en="Satisfactory" sv="Tillfredsställande" />
-                  : reviewRating === 2 ? <T pt="Razoável" en="Fair" sv="Okej" />
-                  : <T pt="Mau" en="Poor" sv="Dåligt" />}
-              </p>
-            )}
-
-            <textarea
-              className="mbp-review-textarea"
-              rows={4}
-              placeholder={
-                lang === 'en'
-                  ? 'Share your experience with this professional...'
-                  : lang === 'sv'
-                  ? 'Dela din erfarenhet av detta proffs...'
-                  : 'Partilha a tua experiência com este profissional...'
-              }
-              value={reviewText}
-              onChange={e => setReviewText(e.target.value)}
+        <Dialog
+          className="mbp-modal"
+          onClose={() => setReviewBooking(null)}
+          title={<T pt="Avaliar serviço" en="Review service" sv="Betygsätt tjänst" />}
+          sub={<>{getLabel(reviewBooking.serviceLabel, lang)} · {reviewBooking.professionalName}</>}
+        >
+          {/* Star selector */}
+          <div className="mbp-star-block">
+            <StarInput
+              value={reviewRating}
+              onChange={setReviewRating}
+              className="mbp-star-row"
+              btnClassName="mbp-star-btn"
+              label={lang === 'pt' ? 'Avaliação' : lang === 'sv' ? 'Betyg' : 'Rating'}
             />
-
-            <div className="mbp-modal-actions">
-              <button className="mbp-modal-btn-secondary" onClick={() => setReviewBooking(null)}>
-                <T pt="Cancelar" en="Cancel" sv="Avbryt" />
-              </button>
-              <button
-                className="mbp-modal-btn-primary"
-                disabled={!reviewRating || !!actionLoading}
-                onClick={handleSubmitReview}
-              >
-                {actionLoading
-                  ? <Loader size={15} className="spin" />
-                  : <Star size={15} />}
-                <T pt="Submeter avaliação" en="Submit review" sv="Skicka omdöme" />
-              </button>
-            </div>
+            <p className="mbp-star-label" aria-live="polite">
+              {reviewRating === 5 ? <T pt="Excelente!" en="Excellent!" sv="Utmärkt!" />
+                : reviewRating === 4 ? <T pt="Muito bom" en="Very good" sv="Mycket bra" />
+                : reviewRating === 3 ? <T pt="Satisfatório" en="Satisfactory" sv="Tillfredsställande" />
+                : reviewRating === 2 ? <T pt="Razoável" en="Fair" sv="Okej" />
+                : reviewRating === 1 ? <T pt="Mau" en="Poor" sv="Dåligt" />
+                : null}
+            </p>
           </div>
-        </div>
+
+          <textarea
+            className="input mbp-review-textarea"
+            rows={4}
+            aria-label={lang === 'pt' ? 'Comentário' : lang === 'sv' ? 'Kommentar' : 'Comment'}
+            placeholder={
+              lang === 'en'
+                ? 'Share your experience with this professional...'
+                : lang === 'sv'
+                ? 'Dela din erfarenhet av detta proffs...'
+                : 'Partilha a tua experiência com este profissional...'
+            }
+            value={reviewText}
+            onChange={e => setReviewText(e.target.value)}
+          />
+
+          <div className="modal-actions mbp-modal-actions">
+            <button type="button" className="btn-ghost mbp-modal-btn-secondary" onClick={() => setReviewBooking(null)}>
+              <T pt="Cancelar" en="Cancel" sv="Avbryt" />
+            </button>
+            <Button
+              className="btn--inline mbp-modal-btn-primary"
+              disabled={!reviewRating || !!actionLoading}
+              onClick={handleSubmitReview}
+              go={actionLoading ? <Loader size={20} className="spin" /> : undefined}
+            >
+              <T pt="Submeter avaliação" en="Submit review" sv="Skicka omdöme" />
+            </Button>
+          </div>
+        </Dialog>
       )}
     </div>
   );

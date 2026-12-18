@@ -3,12 +3,12 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { T, useLang } from '../../context/LanguageContext';
 import {
-  User, Mail, MapPin, Edit2, Check, X, Loader,
+  User, Mail, MapPin, Edit2, X, Loader,
   AlertCircle, CheckCircle, Shield, CalendarDays, AtSign, Star,
 } from 'lucide-react';
 import { reviewsAPI } from '../../services/api';
-import shakeImg from '../../assets/images/shake.webp';
 import PageMeta from '../../components/ui/PageMeta';
+import Button from '../../components/ui/Button';
 import './ProfilePage.css';
 
 /* ── Helpers ─────────────────────────────────────────────── */
@@ -61,6 +61,9 @@ const ProfilePage = () => {
   const roleLabel = (ROLE_LABELS[user?.role] || { pt: user?.role, en: user?.role, sv: user?.role })[lang]
     ?? (ROLE_LABELS[user?.role] || {}).en
     ?? user?.role;
+
+  // green for the mentor's side, orange for the apprentice's
+  const roleTag = ['MENTOR', 'MASTER'].includes(user?.role) ? 'tag--70' : user?.role === 'APPRENTICE' ? 'tag--30' : '';
 
   /* ── Handlers ── */
   const handleChange = (e) =>
@@ -138,21 +141,24 @@ const ProfilePage = () => {
     <div className="profile-page">
       <PageMeta title={lang === 'pt' ? 'Perfil' : lang === 'sv' ? 'Profil' : 'Profile'} />
 
-      {/* ── Hero ── */}
-      <section className="pp-hero">
-        <img src={shakeImg} alt="" className="pp-hero-img" aria-hidden="true" loading="lazy" />
-        <div className="pp-hero-overlay" />
-        <div className="container pp-hero-inner">
-          <div className="pp-avatar-wrap">
-            {user?.avatar
-              ? <img src={user.avatar} alt={fullName} className="pp-avatar-img" loading="lazy" />
-              : <div className="pp-avatar-initials">{initials}</div>
-            }
-          </div>
-          <div className="pp-hero-text">
-            <h1 className="pp-hero-name">{fullName}</h1>
-            <span className="pp-hero-role">{roleLabel}</span>
-            <p className="pp-hero-username">@{user?.username}</p>
+      {/* ── Who this is ── */}
+      <section className="page-head pp-hero">
+        <div className="container">
+          <div className="bar bar--top" aria-hidden="true" />
+          <div className="pp-hero-inner">
+            <div className="avatar avatar--lg pp-avatar-wrap">
+              {user?.avatar
+                ? <img src={user.avatar} alt="" className="pp-avatar-img" loading="lazy" />
+                : <span className="pp-avatar-initials" aria-hidden="true">{initials}</span>
+              }
+            </div>
+            <div className="pp-hero-text">
+              <h1 className="pp-hero-name">{fullName}</h1>
+              <p className="pp-hero-meta">
+                <span className={`tag ${roleTag} pp-hero-role`}>{roleLabel}</span>
+                <span className="pp-hero-username">@{user?.username}</span>
+              </p>
+            </div>
           </div>
         </div>
       </section>
@@ -162,14 +168,17 @@ const ProfilePage = () => {
 
         {/* Feedback banner */}
         {feedback && (
-          <div className={`pp-feedback pp-feedback-${feedback.type}`}>
+          <div
+            className={`note-box ${feedback.type === 'success' ? 'note-box--ok' : 'note-box--error'} pp-feedback pp-feedback-${feedback.type}`}
+            role={feedback.type === 'success' ? 'status' : 'alert'}
+          >
             {feedback.type === 'success'
-              ? <CheckCircle size={16} />
-              : <AlertCircle size={16} />
+              ? <CheckCircle size={18} aria-hidden="true" />
+              : <AlertCircle size={18} aria-hidden="true" />
             }
             <span>{feedback.msg[lang] || feedback.msg.en}</span>
-            <button onClick={() => setFeedback(null)} className="pp-feedback-close" aria-label={lang === 'pt' ? 'Fechar' : lang === 'sv' ? 'Stäng' : 'Close'}>
-              <X size={14} />
+            <button type="button" onClick={() => setFeedback(null)} className="pp-feedback-close" aria-label={lang === 'pt' ? 'Fechar' : lang === 'sv' ? 'Stäng' : 'Close'}>
+              <X size={16} aria-hidden="true" />
             </button>
           </div>
         )}
@@ -177,14 +186,14 @@ const ProfilePage = () => {
         <div className="pp-grid">
 
           {/* ── Left: Personal info ── */}
-          <div className="pp-card pp-info-card">
+          <div className="panel pp-card pp-info-card">
             <div className="pp-card-header">
               <h2 className="pp-card-title">
                 <T pt="Informações pessoais" en="Personal information" sv="Personlig information" />
               </h2>
               {!editing && (
-                <button onClick={() => setEditing(true)} className="pp-edit-btn">
-                  <Edit2 size={14} />
+                <button type="button" onClick={() => setEditing(true)} className="btn-ghost btn-sm pp-edit-btn">
+                  <Edit2 size={16} aria-hidden="true" />
                   <T pt="Editar" en="Edit" sv="Redigera" />
                 </button>
               )}
@@ -192,9 +201,9 @@ const ProfilePage = () => {
 
             {editing ? (
               /* ── Edit form ── */
-              <div className="pp-form">
-                <div className="pp-form-row">
-                  <div className="pp-form-group">
+              <div className="form pp-form">
+                <div className="form__row pp-form-row">
+                  <div className="field pp-form-group">
                     <label className="pp-form-label" htmlFor="pp-first-name">
                       <T pt="Primeiro nome" en="First name" sv="Förnamn" />
                     </label>
@@ -207,7 +216,7 @@ const ProfilePage = () => {
                       autoComplete="given-name"
                     />
                   </div>
-                  <div className="pp-form-group">
+                  <div className="field pp-form-group">
                     <label className="pp-form-label" htmlFor="pp-last-name">
                       <T pt="Apelido" en="Last name" sv="Efternamn" />
                     </label>
@@ -222,7 +231,7 @@ const ProfilePage = () => {
                   </div>
                 </div>
 
-                <div className="pp-form-group">
+                <div className="field pp-form-group">
                   <label className="pp-form-label" htmlFor="pp-email">Email</label>
                   <input
                     id="pp-email"
@@ -235,7 +244,7 @@ const ProfilePage = () => {
                   />
                 </div>
 
-                <div className="pp-form-group">
+                <div className="field pp-form-group">
                   <label className="pp-form-label" htmlFor="pp-bio">
                     <T pt="Sobre mim" en="About me" sv="Om mig" />
                   </label>
@@ -255,24 +264,24 @@ const ProfilePage = () => {
                 </div>
 
                 <div className="pp-form-actions">
-                  <button onClick={handleCancel} className="pp-btn-cancel" disabled={saving}>
-                    <X size={15} />
+                  <button type="button" onClick={handleCancel} className="btn-ghost pp-btn-cancel" disabled={saving}>
                     <T pt="Cancelar" en="Cancel" sv="Avbryt" />
                   </button>
-                  <button onClick={handleSave} className="pp-btn-save" disabled={saving}>
-                    {saving
-                      ? <Loader size={15} className="pp-spin" />
-                      : <Check size={15} />
-                    }
+                  <Button
+                    onClick={handleSave}
+                    className="btn--inline pp-btn-save"
+                    disabled={saving}
+                    go={saving ? <Loader size={20} className="spin" /> : undefined}
+                  >
                     <T pt={saving ? 'A guardar…' : 'Guardar'} en={saving ? 'Saving…' : 'Save changes'} sv={saving ? 'Sparar…' : 'Spara' } />
-                  </button>
+                  </Button>
                 </div>
               </div>
             ) : (
               /* ── View mode ── */
               <div className="pp-info-list">
                 <div className="pp-info-row">
-                  <User size={16} className="pp-info-icon" />
+                  <User size={18} className="pp-info-icon" aria-hidden="true" />
                   <div className="pp-info-text">
                     <span className="pp-info-label">
                       <T pt="Nome completo" en="Full name" sv="Fullständigt namn" />
@@ -282,7 +291,7 @@ const ProfilePage = () => {
                 </div>
 
                 <div className="pp-info-row">
-                  <AtSign size={16} className="pp-info-icon" />
+                  <AtSign size={18} className="pp-info-icon" aria-hidden="true" />
                   <div className="pp-info-text">
                     <span className="pp-info-label">
                       <T pt="Utilizador" en="Username" sv="Användarnamn" />
@@ -292,7 +301,7 @@ const ProfilePage = () => {
                 </div>
 
                 <div className="pp-info-row">
-                  <Mail size={16} className="pp-info-icon" />
+                  <Mail size={18} className="pp-info-icon" aria-hidden="true" />
                   <div className="pp-info-text">
                     <span className="pp-info-label">Email</span>
                     <span className="pp-info-value">{user?.email || '—'}</span>
@@ -307,7 +316,7 @@ const ProfilePage = () => {
                     <p className="pp-bio-text">{user.bio}</p>
                   </div>
                 ) : (
-                  <button onClick={() => setEditing(true)} className="pp-add-bio-hint">
+                  <button type="button" onClick={() => setEditing(true)} className="textbtn pp-add-bio-hint">
                     + <T pt="Adiciona uma bio" en="Add a bio" sv="Lägg till en bio" />
                   </button>
                 )}
@@ -319,7 +328,7 @@ const ProfilePage = () => {
           <div className="pp-right-col">
 
             {/* Account card */}
-            <div className="pp-card pp-account-card">
+            <div className="panel pp-card pp-account-card">
               <div className="pp-card-header">
                 <h2 className="pp-card-title">
                   <T pt="Detalhes da conta" en="Account details" sv="Kontodetaljer" />
@@ -328,39 +337,38 @@ const ProfilePage = () => {
               <div className="pp-account-list">
                 <div className="pp-account-row">
                   <div className="pp-account-label-wrap">
-                    <Shield size={14} className="pp-account-icon" />
+                    <Shield size={16} className="pp-account-icon" aria-hidden="true" />
                     <span className="pp-account-label">
                       <T pt="Tipo de conta" en="Account type" sv="Kontotyp" />
                     </span>
                   </div>
-                  <span className={`pp-role-pill role-${(user?.role || 'CLIENT').toLowerCase()}`}>
+                  <span className={`tag ${roleTag} pp-role-pill role-${(user?.role || 'CLIENT').toLowerCase()}`}>
                     {roleLabel}
                   </span>
                 </div>
 
                 <div className="pp-account-row">
                   <div className="pp-account-label-wrap">
-                    <CalendarDays size={14} className="pp-account-icon" />
+                    <CalendarDays size={16} className="pp-account-icon" aria-hidden="true" />
                     <span className="pp-account-label">
                       <T pt="Estado" en="Status" sv="Status" />
                     </span>
                   </div>
-                  <span className="pp-account-active">
-                    <CheckCircle size={13} />
+                  <span className="pill pill--on pp-account-active">
                     <T pt="Activo" en="Active" sv="Aktiv" />
                   </span>
                 </div>
               </div>
 
               <div className="pp-account-actions">
-                <Link to="/client/bookings" className="pp-account-link">
+                <Link to="/client/bookings" className="link pp-account-link">
                   <T pt="Ver as minhas reservas" en="View my bookings" sv="Visa mina bokningar" />
                 </Link>
               </div>
             </div>
 
             {/* Location card */}
-            <div className="pp-card pp-location-card">
+            <div className="panel pp-card pp-location-card">
               <div className="pp-card-header">
                 <h2 className="pp-card-title">
                   <T pt="Localização" en="Location" sv="Plats" />
@@ -368,7 +376,7 @@ const ProfilePage = () => {
               </div>
               <div className="pp-location-body">
                 <div className="pp-location-status">
-                  <div className={`pp-loc-dot ${user?.location ? 'active' : ''}`} />
+                  <span className={`pp-loc-dot ${user?.location ? 'active' : ''}`} aria-hidden="true" />
                   <span className="pp-loc-label">
                     {user?.location
                       ? <T pt="Localização definida" en="Location set" sv="Plats angiven" />
@@ -384,13 +392,14 @@ const ProfilePage = () => {
                   />
                 </p>
                 <button
+                  type="button"
                   onClick={handleUseLocation}
-                  className="pp-location-btn"
+                  className="btn-solid pp-location-btn"
                   disabled={locating}
                 >
                   {locating
-                    ? <><Loader size={14} className="pp-spin" /><T pt="A obter localização…" en="Getting location…" sv="Hämtar plats…" /></>
-                    : <><MapPin size={14} /><T pt="Usar localização actual" en="Use current location" sv="Använd aktuell plats" /></>
+                    ? <><Loader size={16} className="spin" aria-hidden="true" /><T pt="A obter localização…" en="Getting location…" sv="Hämtar plats…" /></>
+                    : <><MapPin size={16} aria-hidden="true" /><T pt="Usar localização actual" en="Use current location" sv="Använd aktuell plats" /></>
                   }
                 </button>
               </div>
@@ -398,13 +407,13 @@ const ProfilePage = () => {
 
             {/* Reviews card */}
             {reviews.length > 0 && (
-              <div className="pp-card pp-reviews-card">
+              <div className="panel pp-card pp-reviews-card">
                 <div className="pp-card-header">
                   <h2 className="pp-card-title"><T pt="As minhas avaliações" en="My reviews" sv="Mina omdömen" /></h2>
                 </div>
                 <div className="pp-reviews-summary">
                   <div className="pp-reviews-avg">
-                    <Star size={28} fill="currentColor" className="pp-star-icon" />
+                    <Star size={28} fill="currentColor" className="pp-star-icon" aria-hidden="true" />
                     <span className="pp-avg-number">{avgRating}</span>
                   </div>
                   <p className="pp-reviews-count">
@@ -428,7 +437,7 @@ const ProfilePage = () => {
                   {reviews.slice(0, 3).map((r, i) => (
                     <div key={i} className="pp-review-item">
                       <div className="pp-review-header">
-                        <span className="pp-review-stars">{'★'.repeat(r.rating)}{'☆'.repeat(5 - r.rating)}</span>
+                        <span className="pp-review-stars" role="img" aria-label={`${r.rating}/5`}>{'★'.repeat(r.rating)}{'☆'.repeat(5 - r.rating)}</span>
                         <span className="pp-review-author">{r.author_name || 'Cliente'}</span>
                       </div>
                       {r.comment && <p className="pp-review-text">&ldquo;{r.comment}&rdquo;</p>}

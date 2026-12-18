@@ -35,7 +35,8 @@ export default function useWebSocket(threadId, { onMessage, onTyping } = {}) {
 
       ws.onclose = () => {
         setConnected(false);
-        // Auto-reconnect after 3s
+        // Auto-reconnect after 3s (connect is defined by the time this runs)
+        // eslint-disable-next-line react-hooks/immutability
         reconnectTimer.current = setTimeout(connect, 3000);
       };
 

@@ -2,8 +2,9 @@ import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useLang, T } from '../../context/LanguageContext';
-import { Award, Sprout, ArrowRight, AlertCircle, Eye, EyeOff } from 'lucide-react';
+import { Award, Sprout, AlertCircle, Eye, EyeOff, Loader, Search, Wrench } from 'lucide-react';
 import PageMeta from '../../components/ui/PageMeta';
+import Button from '../../components/ui/Button';
 import './Auth.css';
 
 const Login = () => {
@@ -67,46 +68,14 @@ const Login = () => {
     return (
         <div className="auth-page">
             <PageMeta title="Login" />
-            {/* Video background */}
-            <div className="auth-video-bg">
-                <video autoPlay muted loop playsInline>
-                    <source src={`${import.meta.env.BASE_URL}bg.mp4`} type="video/mp4" />
-                </video>
-                <div className="auth-video-overlay" />
-            </div>
+            <div className="container auth-wrap">
 
-            {/* Card */}
-            <div className="auth-card">
-                <div className="auth-step">
-
-                    {/* Role badge when role is known; inline toggle when it's not */}
-                    {selectedRole ? (
-                        <div className={`auth-role-indicator ${isApprentice ? 'apprentice' : 'mentor'}`}>
-                            {isApprentice ? <Sprout size={16} /> : <Award size={16} />}
-                            {isApprentice ? t('Aprendiz', 'Apprentice', 'Lärling') : 'Mentor'}
-                        </div>
-                    ) : (
-                        <div className="reg-role-toggle">
-                            <button
-                                type="button"
-                                className="reg-role-toggle-btn mentor"
-                                onClick={() => setSelectedRole('MENTOR')}
-                            >
-                                <Award size={14} /> Mentor
-                            </button>
-                            <button
-                                type="button"
-                                className="reg-role-toggle-btn mentee"
-                                onClick={() => setSelectedRole('MENTEE')}
-                            >
-                                <Sprout size={14} /> <T pt="Aprendiz" en="Apprentice" sv="Lärling" />
-                            </button>
-                        </div>
-                    )}
-
-                    <p className="auth-step-title">
+                {/* What this page is for, and which side you are on */}
+                <div className="auth-intro">
+                    <div className="bar bar--top" aria-hidden="true" />
+                    <h1 className="auth-step-title">
                         <T pt="Entrar na conta" en="Sign in" sv="Logga in" />
-                    </p>
+                    </h1>
                     <p className="auth-step-sub">
                         <T
                             pt="Introduz as tuas credenciais para continuar."
@@ -115,96 +84,128 @@ const Login = () => {
                         />
                     </p>
 
-                    <form onSubmit={handleSubmit} noValidate>
-                        {error && (
-                            <div className="form-error">
-                                <AlertCircle size={18} />
-                                <span>{error}</span>
-                            </div>
-                        )}
-
-                        <div className="form-group">
-                            <label htmlFor="username">
-                                <T pt="Utilizador" en="Username" sv="Användarnamn" />
-                            </label>
-                            <input
-                                id="username"
-                                name="username"
-                                type="text"
-                                className="form-input"
-                                placeholder={t('o.teu.utilizador', 'your.username', 'ditt.användarnamn')}
-                                autoComplete="username"
-                                value={form.username}
-                                onChange={handleChange}
-                            />
+                    {/* Role badge when role is known; the two-part switch when it's not */}
+                    {selectedRole ? (
+                        <div className={`tag ${isApprentice ? 'tag--30' : 'tag--70'} auth-role-indicator ${isApprentice ? 'apprentice' : 'mentor'}`}>
+                            {isApprentice ? <Sprout size={16} aria-hidden="true" /> : <Award size={16} aria-hidden="true" />}
+                            {isApprentice ? t('Aprendiz', 'Apprentice', 'Lärling') : 'Mentor'}
                         </div>
+                    ) : (
+                        <div className="reg-role-toggle reg-role-toggle--pair">
+                            <button
+                                type="button"
+                                className="reg-role-toggle-btn mentor"
+                                onClick={() => setSelectedRole('MENTOR')}
+                            >
+                                <Award size={18} aria-hidden="true" /> Mentor
+                            </button>
+                            <button
+                                type="button"
+                                className="reg-role-toggle-btn mentee"
+                                onClick={() => setSelectedRole('MENTEE')}
+                            >
+                                <Sprout size={18} aria-hidden="true" /> <T pt="Aprendiz" en="Apprentice" sv="Lärling" />
+                            </button>
+                        </div>
+                    )}
 
-                        <div className="form-group">
-                            <label htmlFor="password">
-                                <T pt="Palavra-passe" en="Password" sv="Lösenord" />
-                            </label>
-                            <div className="password-wrapper">
+                    <p className="auth-below-card">
+                        <T pt="Ainda não tens conta?" en="Don't have an account?" sv="Har du inget konto?" />{' '}
+                        <Link className="link" to={selectedRole ? `/register?role=${selectedRole}` : '/register'}>
+                            <T pt="Criar conta" en="Create account" sv="Skapa konto" />
+                        </Link>
+                    </p>
+                </div>
+
+                {/* Card */}
+                <div className="panel auth-card">
+                    <div className="auth-step">
+                        <form className="form" onSubmit={handleSubmit} noValidate>
+                            {error && (
+                                <div className="note-box note-box--error form-error" role="alert">
+                                    <AlertCircle size={18} aria-hidden="true" />
+                                    <span>{error}</span>
+                                </div>
+                            )}
+
+                            <div className="field form-group">
+                                <label htmlFor="username">
+                                    <T pt="Utilizador" en="Username" sv="Användarnamn" />
+                                </label>
                                 <input
-                                    id="password"
-                                    name="password"
-                                    type={showPassword ? 'text' : 'password'}
+                                    id="username"
+                                    name="username"
+                                    type="text"
                                     className="form-input"
-                                    placeholder="••••••••"
-                                    autoComplete="current-password"
-                                    value={form.password}
+                                    placeholder={t('o.teu.utilizador', 'your.username', 'ditt.användarnamn')}
+                                    autoComplete="username"
+                                    autoCapitalize="none"
+                                    spellCheck={false}
+                                    value={form.username}
                                     onChange={handleChange}
                                 />
-                                <button
-                                    type="button"
-                                    className="password-toggle"
-                                    onClick={() => setShowPassword((p) => !p)}
-                                    tabIndex={-1}
-                                    aria-label={showPassword ? t('Ocultar', 'Hide', 'Dölj') : t('Mostrar', 'Show', 'Visa')}
-                                >
-                                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                            </div>
+
+                            <div className="field form-group">
+                                <label htmlFor="password">
+                                    <T pt="Palavra-passe" en="Password" sv="Lösenord" />
+                                </label>
+                                <div className="password-wrapper">
+                                    <input
+                                        id="password"
+                                        name="password"
+                                        type={showPassword ? 'text' : 'password'}
+                                        className="form-input"
+                                        placeholder="••••••••"
+                                        autoComplete="current-password"
+                                        value={form.password}
+                                        onChange={handleChange}
+                                    />
+                                    <button
+                                        type="button"
+                                        className="password-toggle"
+                                        onClick={() => setShowPassword((p) => !p)}
+                                        aria-pressed={showPassword}
+                                        aria-label={showPassword ? t('Ocultar', 'Hide', 'Dölj') : t('Mostrar', 'Show', 'Visa')}
+                                    >
+                                        {showPassword ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}
+                                    </button>
+                                </div>
+                            </div>
+
+                            <Button
+                                type="submit"
+                                block
+                                className={`btn-auth-submit${isApprentice ? ' apprentice-submit' : ''}`}
+                                disabled={submitting}
+                                go={submitting ? <Loader size={20} className="spin" /> : undefined}
+                            >
+                                {submitting
+                                    ? t('A entrar…', 'Signing in…', 'Loggar in…')
+                                    : t('Entrar', 'Sign in', 'Logga in')}
+                            </Button>
+
+                            <div className="form__foot form-footer">
+                                <button type="button" className="textbtn form-link">
+                                    <T pt="Esqueci a palavra-passe" en="Forgot password" sv="Glömt lösenordet" />
                                 </button>
                             </div>
-                        </div>
 
-                        <button
-                            type="submit"
-                            className={`btn-auth-submit${isApprentice ? ' apprentice-submit' : ''}`}
-                            disabled={submitting}
-                        >
-                            {submitting
-                                ? t('A entrar…', 'Signing in…', 'Loggar in…')
-                                : t('Entrar', 'Sign in', 'Logga in')}
-                            {!submitting && <ArrowRight size={18} />}
-                        </button>
-
-                        <div className="form-footer">
-                            <button type="button" className="form-link">
-                                <T pt="Esqueci a palavra-passe" en="Forgot password" sv="Glömt lösenordet" />
-                            </button>
-                        </div>
-
-                        {/* Demo quick-access buttons */}
-                        <div className="auth-demo-row">
-                            <button type="button" className="auth-demo-btn" onClick={() => navigate('/demo')}>
-                                🔍 <T pt="Demo cliente" en="Client" sv="Klient" />
-                            </button>
-                            <button type="button" className="auth-demo-btn auth-demo-btn--pro" onClick={() => { devLogin('MENTOR'); navigate('/pro'); }}>
-                                🛠 Mentor
-                            </button>
-                            <button type="button" className="auth-demo-btn auth-demo-btn--apprentice" onClick={() => { devLogin('APPRENTICE'); navigate('/pro'); }}>
-                                🌱 <T pt="Aprendiz" en="Apprentice" sv="Lärling" />
-                            </button>
-                        </div>
-                    </form>
+                            {/* Demo quick-access buttons */}
+                            <div className="auth-demo-row">
+                                <button type="button" className="chip auth-demo-btn" onClick={() => navigate('/demo')}>
+                                    <Search size={16} aria-hidden="true" /> <T pt="Demo cliente" en="Client" sv="Klient" />
+                                </button>
+                                <button type="button" className="chip auth-demo-btn auth-demo-btn--pro" onClick={() => { devLogin('MENTOR'); navigate('/pro'); }}>
+                                    <Wrench size={16} aria-hidden="true" /> Mentor
+                                </button>
+                                <button type="button" className="chip auth-demo-btn auth-demo-btn--apprentice" onClick={() => { devLogin('APPRENTICE'); navigate('/pro'); }}>
+                                    <Sprout size={16} aria-hidden="true" /> <T pt="Aprendiz" en="Apprentice" sv="Lärling" />
+                                </button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
-            </div>
-
-            {/* Below-card link — white text over dark bg */}
-            <div className="auth-below-card">
-                <T pt="Ainda não tens conta?" en="Don't have an account?" sv="Har du inget konto?" />{' '}
-                <Link to={selectedRole ? `/register?role=${selectedRole}` : '/register'}>
-                    <T pt="Criar conta" en="Create account" sv="Skapa konto" />
-                </Link>
             </div>
         </div>
     );

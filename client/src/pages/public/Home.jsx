@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
-    LogIn, Search, CalendarClock, Home as HouseCheck,
+    Search, CalendarClock, Home as HouseCheck,
     Droplets, Zap, Hammer, Paintbrush, Wrench,
     Leaf, Settings2, Plug, Gauge, Car, MoreHorizontal,
     Star, ShieldCheck, Headphones, ChevronDown, ArrowRight,
@@ -10,6 +10,8 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { useLang, T } from '../../context/LanguageContext';
 import PageMeta from '../../components/ui/PageMeta';
+import Button from '../../components/ui/Button';
+import Duo from '../../components/ui/Duo';
 import useAnalytics from '../../hooks/useAnalytics';
 import './Home.css';
 
@@ -137,15 +139,15 @@ const Home = () => {
         : ['Valongo', 'Espinho'];
 
     return (
-        <>
+        <div className="home">
             <PageMeta title={pageTitle} />
-            {/* ━━━ HERO ━━━ */}
-            <section className="hero" id="hero" style={{ backgroundImage: `url(${heroImg})` }}>
-                <div className="hero-overlay" />
+            {/* ━━━ HERO: what this is, then the two sides of it ━━━ */}
+            <section className="hero" id="hero">
                 <div className="container hero-inner">
                     <div className="hero-main">
-                        <div className="hero-overline"><T pt="Serviços domésticos perto de ti" en="Home services near you" sv="Hemtjänster nära dig" /></div>
-                        <h1><T pt={<>O serviço que precisas,<br />sempre <em>perto de ti.</em></>} en={<>The service you need,<br />always <em>near you.</em></>} sv={<>Tjänsten du behöver,<br />alltid <em>nära dig.</em></>} /></h1>
+                        <div className="bar bar--top" aria-hidden="true" />
+                        <p className="eyebrow hero-overline"><T pt="Serviços domésticos perto de ti" en="Home services near you" sv="Hemtjänster nära dig" /></p>
+                        <h1 className="display"><T pt={<>O serviço que precisas,<br />sempre <em>perto de ti.</em></>} en={<>The service you need,<br />always <em>near you.</em></>} sv={<>Tjänsten du behöver,<br />alltid <em>nära dig.</em></>} /></h1>
                         <p className="hero-sub">
                             <T
                                 pt="Encontra profissionais de confiança na tua comunidade para canalização, carpintaria, eletricidade e muito mais. Rápido, acessível, de qualidade."
@@ -153,69 +155,48 @@ const Home = () => {
                                 sv="Hitta pålitliga proffs i ditt samhälle för VVS, snickeri, el och mer. Snabbt, prisvärt, kvalitet."
                             />
                         </p>
-                        <div className="hero-actions">
-                            <Link to="/login" className="btn-primary"><LogIn size={18} /> <T pt="Login" en="Login" sv="Logga in" /></Link>
+                        <div className="cta hero-actions">
+                            <Button as={Link} to="/login"><T pt="Login" en="Login" sv="Logga in" /></Button>
                         </div>
                     </div>
-
-                    {/* Hero join CTAs — right-aligned on desktop */}
-                    <div className="hero-join-ctas">
-                        <Link to="/register?role=MENTOR" className="hero-join-btn mentor">
-                            <Briefcase size={18} />
-                            <div>
-                                <span className="hero-join-label"><T pt="Sou profissional" en="I'm a professional" sv="Jag är proffs" /></span>
-                                <strong><T pt="Registar como Mentor" en="Join as Mentor" sv="Gå med som Mentor" /></strong>
-                                <ul className="hero-join-features">
-                                    <li><T pt="Partilhe décadas de experiência" en="Share decades of experience" sv="Dela decenniers erfarenhet" /></li>
-                                    <li><T pt="Defina a sua disponibilidade" en="Set your own availability" sv="Sätt din tillgänglighet" /></li>
-                                    <li><T pt="Impacto real na comunidade" en="Real impact in your community" sv="Verklig samhällspåverkan" /></li>
-                                </ul>
-                            </div>
-                            <ArrowRight size={16} className="hero-join-arrow" />
-                        </Link>
-                        <Link to="/register?role=MENTEE" className="hero-join-btn apprentice">
-                            <BookOpen size={18} />
-                            <div>
-                                <span className="hero-join-label"><T pt="Quero aprender" en="I want to learn" sv="Jag vill lära mig" /></span>
-                                <strong><T pt="Registar como Aprendiz" en="Join as Apprentice" sv="Gå med som Lärling" /></strong>
-                                <ul className="hero-join-features">
-                                    <li><T pt="Aprenda com mentores experientes" en="Learn from experienced mentors" sv="Lär av erfarna mentorer" /></li>
-                                    <li><T pt="Ganhe enquanto aprende na prática" en="Earn while learning hands-on" sv="Tjäna medan du lär dig" /></li>
-                                    <li><T pt="Construa o seu portfólio" en="Build your skills portfolio" sv="Bygg din kompetensprofil" /></li>
-                                </ul>
-                            </div>
-                            <ArrowRight size={16} className="hero-join-arrow" />
-                        </Link>
-                    </div>
+                    <Duo src={heroImg} className="hero-photo" eager />
                 </div>
 
-                {/* ━━━ MOBILE JOIN STRIP — pinned to bottom of hero on mobile ━━━ */}
-                <div className="mobile-join-strip">
-                    <div className="container mobile-join-inner">
-                        <Link to="/register?role=MENTOR" className="mobile-join-btn mentor">
-                            <Briefcase size={20} className="mobile-join-ico" />
-                            <div className="mobile-join-content">
-                                <span className="mobile-join-sup"><T pt="Sou profissional" en="I'm a professional" sv="Jag är proffs" /></span>
+                {/* the two sides: the mentor's 70 in green, the apprentice's 30 in orange */}
+                <div className="container">
+                    <div className="hero-join-ctas">
+                        <Link to="/register?role=MENTOR" className="hero-join-btn mentor">
+                            <span className="hero-join-top">
+                                <Briefcase size={22} aria-hidden="true" />
+                                <span className="hero-join-label"><T pt="Sou profissional" en="I'm a professional" sv="Jag är proffs" /></span>
                                 <strong><T pt="Registar como Mentor" en="Join as Mentor" sv="Gå med som Mentor" /></strong>
-                                <span className="mobile-join-sub"><T pt="Partilhe experiência · Defina disponibilidade" en="Share experience · Set availability" sv="Dela erfarenhet · Sätt tillgänglighet" /></span>
-                            </div>
-                            <ArrowRight size={14} className="mobile-join-arrow" />
+                            </span>
+                            <ul className="hero-join-features">
+                                <li><T pt="Partilhe décadas de experiência" en="Share decades of experience" sv="Dela decenniers erfarenhet" /></li>
+                                <li><T pt="Defina a sua disponibilidade" en="Set your own availability" sv="Sätt din tillgänglighet" /></li>
+                                <li><T pt="Impacto real na comunidade" en="Real impact in your community" sv="Verklig samhällspåverkan" /></li>
+                            </ul>
+                            <span className="hero-join-arrow" aria-hidden="true"><ArrowRight size={22} /></span>
                         </Link>
-                        <Link to="/register?role=MENTEE" className="mobile-join-btn apprentice">
-                            <BookOpen size={20} className="mobile-join-ico" />
-                            <div className="mobile-join-content">
-                                <span className="mobile-join-sup"><T pt="Quero aprender" en="I want to learn" sv="Jag vill lära mig" /></span>
+                        <Link to="/register?role=MENTEE" className="hero-join-btn apprentice">
+                            <span className="hero-join-top">
+                                <BookOpen size={22} aria-hidden="true" />
+                                <span className="hero-join-label"><T pt="Quero aprender" en="I want to learn" sv="Jag vill lära mig" /></span>
                                 <strong><T pt="Registar como Aprendiz" en="Join as Apprentice" sv="Gå med som Lärling" /></strong>
-                                <span className="mobile-join-sub"><T pt="Aprenda · Ganhe · Cresça" en="Learn · Earn · Grow" sv="Lär · Tjäna · Väx" /></span>
-                            </div>
-                            <ArrowRight size={14} className="mobile-join-arrow" />
+                            </span>
+                            <ul className="hero-join-features">
+                                <li><T pt="Aprenda com mentores experientes" en="Learn from experienced mentors" sv="Lär av erfarna mentorer" /></li>
+                                <li><T pt="Ganhe enquanto aprende na prática" en="Earn while learning hands-on" sv="Tjäna medan du lär dig" /></li>
+                                <li><T pt="Construa o seu portfólio" en="Build your skills portfolio" sv="Bygg din kompetensprofil" /></li>
+                            </ul>
+                            <span className="hero-join-arrow" aria-hidden="true"><ArrowRight size={22} /></span>
                         </Link>
                     </div>
                 </div>
             </section>
 
             {/* ━━━ PHRASE BAND ━━━ */}
-            <section className="stats-strip">
+            <section className="stats-strip" aria-hidden="true">
                 <div className="phrase-track">
                     <span className="phrase-set">
                         <span className="phrase-band"><T pt="Canalização · Carpintaria · Eletricidade · Pintura · Serviços de Confiança" en="Plumbing · Carpentry · Electrical · Painting · Trusted Home Services" sv="VVS · Snickeri · El · Målning · Pålitliga Hemtjänster" /></span>
@@ -231,29 +212,31 @@ const Home = () => {
             {/* ━━━ HOW IT WORKS ━━━ */}
             <section className="how-section section-pad" id="how">
                 <div className="container">
-                    <div className="section-header centered">
-                        <div className="section-overline"><T pt="Simples e rápido" en="Simple and fast" sv="Enkelt och snabbt" /></div>
+                    <div className="section-header">
+                        <p className="eyebrow section-overline"><T pt="Simples e rápido" en="Simple and fast" sv="Enkelt och snabbt" /></p>
                         <h2><T pt="Marca o teu serviço em 3 passos" en="Book your service in 3 steps" sv="Boka din tjänst i 3 steg" /></h2>
                         <p><T pt="Sem surpresas, sem telefonemas longos. O serviço que precisas, marcado em minutos." en="No surprises, no long phone calls. The service you need, booked in minutes." sv="Inga överraskningar, inga långa telefonsamtal. Tjänsten du behöver, bokad på minuter." /></p>
                     </div>
-                    <div className="steps-grid">
+                    <ol className="steps-grid">
                         {STEPS.map((s) => (
-                            <div className="step-card" key={s.num}>
-                                <div className="step-img"><img src={s.img} alt={s.title} loading="lazy" /></div>
-                                <div className="step-number">{s.num}</div>
-                                <div className="step-icon"><s.Icon size={24} /></div>
+                            <li className="step-card" key={s.num}>
+                                <Duo src={s.img} className="step-img duo--sq" />
+                                <div className="step-head">
+                                    <span className="step-number">{s.num}</span>
+                                    <span className="step-icon" aria-hidden="true"><s.Icon size={22} /></span>
+                                </div>
                                 <h3>{s.title}</h3>
                                 <p>{s.desc}</p>
-                            </div>
+                            </li>
                         ))}
-                    </div>
+                    </ol>
                     <div className="service-preview-strip">
                         {PREVIEWS.map((p) => (
                             <div className="service-preview-card" key={p.title}>
-                                <div className="service-preview-img"><img src={p.img} alt={p.title} loading="lazy" /></div>
+                                <div className="service-preview-img"><img src={p.img} alt="" loading="lazy" /></div>
                                 <div className="service-preview-info">
                                     <div className="service-preview-label"><T pt="A partir de" en="Starting from" sv="Från" /></div>
-                                    <h4>{p.title}</h4>
+                                    <h3>{p.title}</h3>
                                     <div className="service-preview-price">{p.price}</div>
                                 </div>
                             </div>
@@ -262,53 +245,52 @@ const Home = () => {
                 </div>
             </section>
 
-            {/* ━━━ SERVICE CATEGORIES ━━━ */}
+            {/* ━━━ SERVICE CATEGORIES (flat icons: the 3D tools live in the service catalogue) ━━━ */}
             <section className="services-section section-pad" id="services">
                 <div className="container">
                     <div className="section-header">
-                        <div className="section-overline"><T pt="Temos o que precisas" en="We have what you need" sv="Vi har det du behöver" /></div>
+                        <p className="eyebrow section-overline"><T pt="Temos o que precisas" en="We have what you need" sv="Vi har det du behöver" /></p>
                         <h2><T pt="O que precisas hoje?" en="What do you need today?" sv="Vad behöver du idag?" /></h2>
                         <p><T pt="200+ serviços disponíveis, realizados por profissionais verificados da tua comunidade." en="200+ services available, delivered by verified professionals from your community." sv="200+ tjänster tillgängliga, utförda av verifierade proffs från ditt samhälle." /></p>
                     </div>
-                    <div className="categories-grid">
+                    <ul className="categories-grid">
                         {CATEGORIES.map((c) => (
-                            <div className="category-card" key={c.label}>
-                                <div className="cat-img"><img src={c.img} alt={c.label} loading="lazy" /></div>
-                                <div className="category-icon"><c.Icon size={24} /></div>
-                                <div className="category-label">{c.label}</div>
-                            </div>
+                            <li className="category-card" key={c.label}>
+                                <span className="category-icon" aria-hidden="true"><c.Icon size={26} /></span>
+                                <span className="category-label">{c.label}</span>
+                            </li>
                         ))}
-                    </div>
+                    </ul>
                 </div>
             </section>
 
             {/* ━━━ REVIEWS ━━━ */}
             <section className="reviews-section section-pad" id="reviews">
                 <div className="container">
-                    <div className="section-header centered">
-                        <div className="section-overline"><T pt="Avaliações verificadas" en="Verified reviews" sv="Verifierade omdömen" /></div>
+                    <div className="section-header">
+                        <p className="eyebrow section-overline"><T pt="Avaliações verificadas" en="Verified reviews" sv="Verifierade omdömen" /></p>
+                        <h2><T pt="Serviços entregues com confiança" en="Services delivered with trust" sv="Tjänster levererade med förtroende" /></h2>
                         <div className="reviews-stats">
                             <div className="reviews-score">4.8</div>
                             <div>
-                                <div className="reviews-stars">{[...Array(5)].map((_, i) => <Star key={i} size={20} fill="currentColor" />)}</div>
+                                <div className="stars reviews-stars" role="img" aria-label="4.8/5">{[...Array(5)].map((_, i) => <Star key={i} size={20} fill="currentColor" aria-hidden="true" />)}</div>
                                 <div className="reviews-count"><T pt="de 3.847 avaliações de clientes" en="from 3,847 customer reviews" sv="från 3 847 kundomdömen" /></div>
                             </div>
                         </div>
-                        <h2><T pt="Serviços entregues com confiança" en="Services delivered with trust" sv="Tjänster levererade med förtroende" /></h2>
                     </div>
                     <div className="reviews-grid">
                         {REVIEWS_DATA.map((r) => (
-                            <div className="review-card" key={r.initials}>
-                                <div className="review-stars">{[...Array(5)].map((_, i) => <Star key={i} size={16} fill="currentColor" />)}</div>
-                                <p className="review-text">&ldquo;{r.text}&rdquo;</p>
-                                <div className="review-author">
-                                    <div className="review-avatar">{r.initials}</div>
-                                    <div className="review-author-info">
+                            <figure className="review-card" key={r.initials}>
+                                <div className="stars review-stars" role="img" aria-label="5/5">{[...Array(5)].map((_, i) => <Star key={i} size={16} fill="currentColor" aria-hidden="true" />)}</div>
+                                <blockquote className="review-text">&ldquo;{r.text}&rdquo;</blockquote>
+                                <figcaption className="review-author">
+                                    <span className="avatar avatar--sm review-avatar" aria-hidden="true">{r.initials}</span>
+                                    <span className="review-author-info">
                                         <strong>{r.name}</strong>
                                         <span>{r.location}</span>
-                                    </div>
-                                </div>
-                            </div>
+                                    </span>
+                                </figcaption>
+                            </figure>
                         ))}
                     </div>
                 </div>
@@ -318,19 +300,17 @@ const Home = () => {
             <section className="cities-section section-pad" id="cities">
                 <div className="container cities-inner">
                     <div className="cities-text">
-                        <div className="section-overline"><T pt="Onde estamos" en="Where we are" sv="Var vi finns" /></div>
+                        <p className="eyebrow section-overline"><T pt="Onde estamos" en="Where we are" sv="Var vi finns" /></p>
                         <h2><T pt="Serviços no Grande Porto" en="Services across the Porto Area" sv="Tjänster i Stockholm och Göteborg" /></h2>
                         <p><T pt="Já presentes nas principais juntas de freguesia do Grande Porto, com expansão contínua." en="Already present across the major parishes of the Porto area, with continuous expansion." sv="Redan i kommuner runt Stockholm och Göteborg, med kontinuerlig expansion." /></p>
-                        <div className="city-tags">
-                            {CITIES.map((c) => <span className="city-tag" key={c}>{c}</span>)}
-                            {COMING_SOON.map((c) => <span className="city-tag coming-soon" key={c}>{c} (<T pt="em breve" en="coming soon" sv="kommer snart" />)</span>)}
-                        </div>
+                        <ul className="city-tags">
+                            {CITIES.map((c) => <li className="city-tag" key={c}>{c}</li>)}
+                            {COMING_SOON.map((c) => <li className="city-tag coming-soon" key={c}>{c} (<T pt="em breve" en="coming soon" sv="kommer snart" />)</li>)}
+                        </ul>
                     </div>
                     <div className="cities-visual">
-                        <div className="cities-visual-inner">
-                            <img src={communityImg} alt="70.30 Community" loading="lazy" />
-                            <div className="cities-badge"><strong>15+</strong><span><T pt="freguesias cobertas" en="parishes covered" sv="kommuner täckta" /></span></div>
-                        </div>
+                        <Duo src={communityImg} alt="70.30 Community" rev className="duo--tall" />
+                        <div className="cities-badge"><strong>15+</strong><span><T pt="freguesias cobertas" en="parishes covered" sv="kommuner täckta" /></span></div>
                     </div>
                 </div>
             </section>
@@ -339,24 +319,24 @@ const Home = () => {
             <section className="trust-section section-pad" id="trust">
                 <div className="container trust-inner">
                     <div className="trust-image-wrap">
-                        <img src={carpinteiroImg} alt="Verified Professional" loading="lazy" />
+                        <Duo src={carpinteiroImg} alt="Verified Professional" className="duo--tall" />
                         <div className="trust-image-overlay">
-                            <div className="trust-overlay-icon"><ShieldCheck size={22} /></div>
-                            <div className="trust-overlay-text">
+                            <span className="trust-overlay-icon" aria-hidden="true"><ShieldCheck size={22} /></span>
+                            <span className="trust-overlay-text">
                                 <strong><T pt="100% Verificado" en="100% Verified" sv="100% Verifierad" /></strong>
                                 <span><T pt="Antecedentes e competências confirmados" en="Background and skills confirmed" sv="Bakgrund och kompetens bekräftade" /></span>
-                            </div>
+                            </span>
                         </div>
                     </div>
                     <div className="trust-content">
-                        <div className="section-overline"><T pt="Confia em quem presta o serviço" en="Trust who delivers the service" sv="Lita på den som levererar" /></div>
+                        <p className="eyebrow section-overline"><T pt="Confia em quem presta o serviço" en="Trust who delivers the service" sv="Lita på den som levererar" /></p>
                         <h2><T pt={<>Profissionais verificados.<br />Sempre.</>} en={<>Verified professionals.<br />Always.</>} sv={<>Verifierade proffs.<br />Alltid.</>} /></h2>
                         <div className="trust-items">
                             {TRUST_ITEMS.map((ti) => (
                                 <div className="trust-item" key={ti.title}>
-                                    <div className="trust-item-icon"><ti.Icon size={22} /></div>
+                                    <span className="trust-item-icon" aria-hidden="true"><ti.Icon size={22} /></span>
                                     <div className="trust-item-text">
-                                        <h4>{ti.title}</h4>
+                                        <h3>{ti.title}</h3>
                                         <p>{ti.desc}</p>
                                     </div>
                                 </div>
@@ -368,19 +348,29 @@ const Home = () => {
 
             {/* ━━━ FAQ ━━━ */}
             <section className="faq-section section-pad" id="faq">
-                <div className="container">
-                    <div className="section-header centered">
-                        <div className="section-overline"><T pt="Perguntas frequentes" en="Frequently asked questions" sv="Vanliga frågor" /></div>
+                <div className="container faq-inner">
+                    <div className="section-header">
+                        <p className="eyebrow section-overline"><T pt="Perguntas frequentes" en="Frequently asked questions" sv="Vanliga frågor" /></p>
                         <h2><T pt="Tens dúvidas? Nós respondemos." en="Have questions? We answer them." sv="Har du frågor? Vi svarar." /></h2>
                     </div>
                     <div className="faq-list">
                         {FAQS.map((f, i) => (
                             <div className={`faq-item ${openFaq === i ? 'open' : ''}`} key={i}>
-                                <button className="faq-question" onClick={() => setOpenFaq(openFaq === i ? null : i)}>
-                                    <span>{f.q}</span>
-                                    <ChevronDown size={20} className="faq-chevron" />
-                                </button>
-                                <div className="faq-answer"><div className="faq-answer-inner">{f.a}</div></div>
+                                <h3 className="faq-q">
+                                    <button
+                                        type="button"
+                                        className="faq-question"
+                                        aria-expanded={openFaq === i}
+                                        aria-controls={`faq-a-${i}`}
+                                        onClick={() => setOpenFaq(openFaq === i ? null : i)}
+                                    >
+                                        <span>{f.q}</span>
+                                        <ChevronDown size={22} className="faq-chevron" aria-hidden="true" />
+                                    </button>
+                                </h3>
+                                <div className="faq-answer" id={`faq-a-${i}`} role="region" hidden={openFaq !== i}>
+                                    <div className="faq-answer-inner">{f.a}</div>
+                                </div>
                             </div>
                         ))}
                     </div>
@@ -388,14 +378,15 @@ const Home = () => {
             </section>
 
             {/* ━━━ CTA ━━━ */}
-            <section className="cta-section">
+            <section className="band cta-section">
                 <div className="container cta-inner">
-                    <div className="cta-overline"><T pt="Começa hoje" en="Start today" sv="Börja idag" /></div>
+                    <div className="bar bar--top" aria-hidden="true" />
+                    <p className="eyebrow cta-overline"><T pt="Começa hoje" en="Start today" sv="Börja idag" /></p>
                     <h2><T pt={<>O teu serviço, <em>a um toque.</em></>} en={<>Your service, <em>one tap away.</em></>} sv={<>Din tjänst, <em>ett tryck bort.</em></>} /></h2>
                     <p><T pt="Descarrega a app e acede a centenas de profissionais verificados na tua zona. Grátis para clientes." en="Download the app and access hundreds of verified professionals in your area. Free for clients." sv="Ladda ner appen och få tillgång till hundratals verifierade proffs i ditt område. Gratis för kunder." /></p>
-                    <div className="cta-actions">
-                        <Link to={servicesLink} className="btn-cta-green"><Wrench size={18} /> <T pt="Pedir um serviço" en="Request a service" sv="Begär en tjänst" /></Link>
-                        <Link to="/login" className="btn-cta-ghost"><T pt="Entrar na plataforma" en="Sign in to platform" sv="Logga in på plattformen" /> <ArrowRight size={18} /></Link>
+                    <div className="cta cta-actions">
+                        <Button as={Link} to={servicesLink} className="btn-cta-green"><T pt="Pedir um serviço" en="Request a service" sv="Begär en tjänst" /></Button>
+                        <Link to="/login" className="link btn-cta-ghost"><T pt="Entrar na plataforma" en="Sign in to platform" sv="Logga in på plattformen" /> <ArrowRight size={18} aria-hidden="true" /></Link>
                     </div>
                 </div>
             </section>
@@ -404,14 +395,14 @@ const Home = () => {
             <section className="popular-section">
                 <div className="container">
                     <div className="popular-inner">
-                        <span className="popular-label"><T pt="Pesquisas populares" en="Popular searches" sv="Populära sökningar" /></span>
-                        <div className="popular-links">
-                            {POPULAR.map((p) => <Link to={servicesLink} className="popular-link" key={p}>{p}</Link>)}
+                        <h2 className="popular-label"><T pt="Pesquisas populares" en="Popular searches" sv="Populära sökningar" /></h2>
+                        <div className="chips popular-links">
+                            {POPULAR.map((p) => <Link to={servicesLink} className="chip popular-link" key={p}>{p}</Link>)}
                         </div>
                     </div>
                 </div>
             </section>
-        </>
+        </div>
     );
 };
 

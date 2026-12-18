@@ -36,7 +36,8 @@ export function sanitizeMessage(text, maxLength = 2000) {
     text
       .trim()
       .slice(0, maxLength)
-      // Remove control characters (except newline, tab)
+      // Remove control characters (except newline, tab): matching them is the point here
+      // eslint-disable-next-line no-control-regex
       .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')
   );
 }
@@ -52,6 +53,7 @@ export function sanitizeText(text, maxLength = 500) {
   return text
     .trim()
     .slice(0, maxLength)
+    // eslint-disable-next-line no-control-regex
     .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '');
 }
 

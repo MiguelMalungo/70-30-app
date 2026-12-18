@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { devLoginClient, navigateHash } from './helpers.js';
+import { devLoginClient } from './helpers.js';
 
 test.describe('Payment / Escrow Flow', () => {
   test.beforeEach(async ({ page }) => {

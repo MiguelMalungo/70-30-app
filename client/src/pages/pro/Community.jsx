@@ -1,10 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { T, useLang } from '../../context/LanguageContext';
-import { Search, Star, MapPin, Briefcase, Users, Filter, ChevronRight } from 'lucide-react';
+import { Search, Star, MapPin, Briefcase, Users } from 'lucide-react';
 import { mentorSearchAPI } from '../../services/api';
 import useAnalytics, { AnalyticsEvents } from '../../hooks/useAnalytics';
-import imgCommunity from '../../assets/images/community.webp';
 import PageMeta from '../../components/ui/PageMeta';
 import './Community.css';
 
@@ -24,15 +23,15 @@ const ROLE_FILTER = [
 ];
 
 const RoleTag = ({ role }) => (
-  <span className={`community-role-tag ${role === 'MENTOR' ? 'mentor' : 'apprentice'}`}>
+  <span className={`tag ${role === 'MENTOR' ? 'tag--70' : 'tag--30'} community-role-tag ${role === 'MENTOR' ? 'mentor' : 'apprentice'}`}>
     {role === 'MENTOR' ? <T pt="Mestre" en="Master" sv="Mästare" /> : <T pt="Aprendiz" en="Apprentice" sv="Lärling" />}
   </span>
 );
 
 const StarRating = ({ value }) => (
-  <span className="community-stars">
-    <Star size={13} fill="currentColor" />
-    <strong>{value.toFixed(1)}</strong>
+  <span className="community-stars" role="img" aria-label={`${value.toFixed(1)}/5`}>
+    <Star size={15} fill="currentColor" aria-hidden="true" />
+    <strong aria-hidden="true">{value.toFixed(1)}</strong>
   </span>
 );
 
@@ -92,39 +91,40 @@ const Community = () => {
   return (
     <div className="community-page">
       <PageMeta title={lang === 'pt' ? 'Comunidade' : lang === 'sv' ? 'Gemenskap' : 'Community'} />
-      {/* Hero */}
-      <div className="community-hero" style={{ backgroundImage: `linear-gradient(135deg, rgba(25,55,48,0.88) 0%, rgba(13,43,34,0.75) 60%, rgba(25,55,48,0.88) 100%), url(${imgCommunity})`, backgroundSize: 'cover', backgroundPosition: 'top' }}>
-        <div className="container community-hero-inner">
-          <div className="community-hero-text">
-            <p className="community-overline"><T pt="Rede de profissionais" en="Professional network" sv="Professionellt nätverk" /></p>
+      {/* Head */}
+      <header className="page-head community-hero">
+        <div className="container page-head__in community-hero-inner">
+          <div className="page-head__text community-hero-text">
+            <div className="bar bar--top" aria-hidden="true" />
+            <p className="eyebrow community-overline"><T pt="Rede de profissionais" en="Professional network" sv="Professionellt nätverk" /></p>
             <h1><T pt="Comunidade 70-30" en="70-30 Community" sv="70-30 Gemenskapen" /></h1>
             <p><T pt="Encontra e conecta-te com Mestres e Aprendizes da plataforma." en="Find and connect with Masters and Apprentices on the platform." sv="Hitta och anslut med Mästare och Lärlingar." /></p>
           </div>
-          <div className="community-hero-counters">
-            <div className="community-counter"><Users size={20} /><strong>{masterCount}</strong><span><T pt="Mestres" en="Masters" sv="Mästare" /></span></div>
-            <div className="community-counter"><Briefcase size={20} /><strong>{apprenticeCount}</strong><span><T pt="Aprendizes" en="Apprentices" sv="Lärlingar" /></span></div>
+          <div className="stats community-hero-counters">
+            <div className="stat community-counter is-70"><Users size={20} aria-hidden="true" /><strong>{masterCount}</strong><span><T pt="Mestres" en="Masters" sv="Mästare" /></span></div>
+            <div className="stat stat--30 community-counter"><Briefcase size={20} aria-hidden="true" /><strong>{apprenticeCount}</strong><span><T pt="Aprendizes" en="Apprentices" sv="Lärlingar" /></span></div>
           </div>
         </div>
-      </div>
+      </header>
 
       {/* Filters */}
       <div className="community-filters-bar">
         <div className="container community-filters-inner">
-          <div className="community-search-wrap">
-            <Search size={16} className="community-search-icon" />
+          <label className="input-wrap community-search-wrap">
+            <span className="sr-only"><T pt="Pesquisar" en="Search" sv="Sök" /></span>
+            <Search size={18} className="community-search-icon" aria-hidden="true" />
             <input
-              className="community-search-input"
-              type="text"
+              className="input community-search-input"
+              type="search"
               value={search}
               onChange={e => setSearch(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter' && search.trim()) track(AnalyticsEvents.SEARCH_PERFORMED, { query: search }); }}
               placeholder={lang === 'pt' ? 'Pesquisar por nome, especialidade ou localização…' : lang === 'sv' ? 'Sök namn, specialitet eller plats…' : 'Search name, skill or location…'}
             />
-          </div>
-          <div className="community-role-filters">
-            <Filter size={15} className="community-filter-icon" />
+          </label>
+          <div className="chips community-role-filters" role="group" aria-label={lang === 'pt' ? 'Filtrar por papel' : lang === 'sv' ? 'Filtrera efter roll' : 'Filter by role'}>
             {ROLE_FILTER.map(f => (
-              <button key={f.key} className={`community-filter-btn ${roleFilter === f.key ? 'active' : ''}`} onClick={() => setRoleFilter(f.key)}>
+              <button type="button" key={f.key} aria-pressed={roleFilter === f.key} className={`chip community-filter-btn ${roleFilter === f.key ? 'active' : ''}`} onClick={() => setRoleFilter(f.key)}>
                 {f[lang] || f.en}
               </button>
             ))}
@@ -135,40 +135,40 @@ const Community = () => {
       {/* Grid */}
       <div className="container community-grid-container">
         {loading ? (
-          <div className="community-loading"><T pt="A carregar profissionais…" en="Loading professionals…" sv="Laddar proffs…" /></div>
+          <div className="dash-loading community-loading" role="status"><T pt="A carregar profissionais…" en="Loading professionals…" sv="Laddar proffs…" /></div>
         ) : filtered.length === 0 ? (
-          <div className="community-empty"><Users size={40} strokeWidth={1.5} /><p><T pt="Nenhum resultado encontrado." en="No results found." sv="Inga resultat hittades." /></p></div>
+          <div className="empty community-empty"><Users size={40} strokeWidth={1.5} aria-hidden="true" /><p><T pt="Nenhum resultado encontrado." en="No results found." sv="Inga resultat hittades." /></p></div>
         ) : (
           <div className="community-grid">
             {filtered.map((pro, i) => (
-              <motion.div
+              <motion.article
                 key={pro.id}
-                className="community-card"
+                className={`community-card ${pro.role === 'MENTOR' ? 'is-70' : 'is-30'}`}
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.05, duration: 0.3 }}
               >
                 <div className="community-card-top">
-                  <div className="community-card-avatar">{pro.initials}</div>
+                  <span className={`avatar ${pro.role === 'MENTOR' ? '' : 'avatar--30'} community-card-avatar`} aria-hidden="true">{pro.initials}</span>
                   <div className="community-card-meta">
-                    <h3 className="community-card-name">{pro.name}</h3>
+                    <h2 className="community-card-name">{pro.name}</h2>
                     <RoleTag role={pro.role} />
                   </div>
                   {pro.rating > 0 && <StarRating value={pro.rating} />}
                 </div>
                 {pro.bio && <p className="community-card-bio">{pro.bio}</p>}
                 <div className="community-card-info">
-                  {pro.location && <span className="community-info-item"><MapPin size={12} />{pro.location}</span>}
-                  {pro.yearsExp > 0 && <span className="community-info-item"><Briefcase size={12} />{pro.yearsExp} <T pt="anos exp." en="yrs exp." sv="års erfarenhet" /></span>}
-                  {pro.reviews > 0 && <span className="community-info-item"><Star size={12} />{pro.reviews} <T pt="avaliações" en="reviews" sv="omdömen" /></span>}
+                  {pro.location && <span className="community-info-item"><MapPin size={14} aria-hidden="true" />{pro.location}</span>}
+                  {pro.yearsExp > 0 && <span className="community-info-item"><Briefcase size={14} aria-hidden="true" />{pro.yearsExp} <T pt="anos exp." en="yrs exp." sv="års erfarenhet" /></span>}
+                  {pro.reviews > 0 && <span className="community-info-item"><Star size={14} aria-hidden="true" />{pro.reviews} <T pt="avaliações" en="reviews" sv="omdömen" /></span>}
                 </div>
                 {pro.skills.length > 0 && (
-                  <div className="community-card-skills">
-                    {pro.skills.slice(0, 3).map(s => <span key={s} className="community-skill-tag">{s}</span>)}
-                    {pro.skills.length > 3 && <span className="community-skill-more">+{pro.skills.length - 3}</span>}
-                  </div>
+                  <ul className="community-card-skills">
+                    {pro.skills.slice(0, 3).map(s => <li key={s} className="community-skill-tag">{s}</li>)}
+                    {pro.skills.length > 3 && <li className="community-skill-more">+{pro.skills.length - 3}</li>}
+                  </ul>
                 )}
-              </motion.div>
+              </motion.article>
             ))}
           </div>
         )}

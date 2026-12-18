@@ -1,191 +1,236 @@
-import React, { useState, useEffect, useLayoutEffect } from 'react';
-import { Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
+import { Outlet, Link, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useLang, T } from '../../context/LanguageContext';
-import { LogOut, Menu, X, ShoppingCart, ArrowLeft } from 'lucide-react';
+import { LogOut, ShoppingCart, ArrowLeft } from 'lucide-react';
 import NotificationBell from '../ui/NotificationBell';
-import logoImg from '../../assets/images/logo7030.webp';
+import Button from '../ui/Button';
+import Logo from '../ui/Logo';
 import './MainLayout.css';
+
+const LANGS = [
+    { code: 'pt', label: 'PT, Português' },
+    { code: 'en', label: 'EN, English' },
+    { code: 'sv', label: 'SV, Svenska' },
+];
+
+/* green for the mentor's 70, orange for the apprentice's 30, plain for everyone else */
+const ROLE_TAG = { MENTOR: 'tag--70', MASTER: 'tag--70', APPRENTICE: 'tag--30' };
 
 const MainLayout = () => {
     const { user, logout } = useAuth();
     const { lang, setLang } = useLang();
     const navigate = useNavigate();
     const location = useLocation();
+    const mainRef = useRef(null);
     const [scrolled, setScrolled] = useState(false);
-    const [mobileOpen, setMobileOpen] = useState(false);
+    // the menu remembers the page it was opened on, so it is closed again on any other page
+    const [menuPath, setMenuPath] = useState(null);
     const [cartCount] = useState(0);
 
-    const pagesWithHero = ['/', '/login', '/register'];
-    const isHome = pagesWithHero.includes(location.pathname);
     const isAuthPage = ['/login', '/register'].includes(location.pathname);
+    // an apprentice sees both the resident's links and the professional's: seven in all
+    const manyLinks = !!user && ['CLIENT', 'MENTEE', 'APPRENTICE'].includes(user.role) && ['MASTER', 'MENTOR', 'APPRENTICE'].includes(user.role);
+    const mobileOpen = menuPath === location.pathname;
+    const t = (pt, en, sv) => ({ pt, en, sv }[lang] ?? en);
 
-    // Reset synchronously BEFORE paint so the nav never flickers into scrolled state
+    // every page starts at its top
     useLayoutEffect(() => {
         window.scrollTo(0, 0);
-        setScrolled(false);
-        setMobileOpen(false);
     }, [location.pathname]);
 
-    // Keep scroll listener alive for the current page
+    // the header draws its hairline once the page has moved under it
     useEffect(() => {
-        const handleScroll = () => setScrolled(window.scrollY > 40);
+        const handleScroll = () => setScrolled(window.scrollY > 8);
         window.addEventListener('scroll', handleScroll, { passive: true });
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
 
-    const closeMobile = () => setMobileOpen(false);
+    // an open menu holds the page still, and Escape closes it
+    useEffect(() => {
+        if (!mobileOpen) return undefined;
+        const root = document.documentElement;
+        const onKey = (e) => { if (e.key === 'Escape') setMenuPath(null); };
+        root.classList.add('menu-open');
+        window.addEventListener('keydown', onKey);
+        return () => {
+            root.classList.remove('menu-open');
+            window.removeEventListener('keydown', onKey);
+        };
+    }, [mobileOpen]);
+
+    const closeMobile = () => setMenuPath(null);
 
     const handleLogout = async () => {
+        closeMobile();
         await logout();
         navigate('/login');
     };
 
-    const navClass = `nav ${scrolled ? 'scrolled' : ''}`;
+    // The sections of the landing page. The router owns the address hash, so these
+    // scroll to the section instead of changing it.
+    const goToSection = (id) => (e) => {
+        e.preventDefault();
+        closeMobile();
+        const jump = () => document.getElementById(id)?.scrollIntoView();
+        if (location.pathname === '/') jump();
+        else { navigate('/'); window.setTimeout(jump, 80); }
+    };
+
+    const skipToContent = (e) => {
+        e.preventDefault();
+        mainRef.current?.focus();
+    };
+
+    const langSwitch = (
+        <div className="nav-lang" role="group" aria-label={t('Idioma', 'Language', 'Språk')}>
+            {LANGS.map(({ code, label }) => (
+                <button
+                    key={code}
+                    type="button"
+                    lang={code}
+                    onClick={() => setLang(code)}
+                    className={lang === code ? 'active' : ''}
+                    aria-pressed={lang === code}
+                    aria-label={label}
+                >
+                    {code.toUpperCase()}
+                </button>
+            ))}
+        </div>
+    );
+
+    const userInfo = user && (
+        <div className="nav-user-info">
+            <span className={`tag nav-role-badge ${ROLE_TAG[user.role] || ''}`.trim()}>{user.role}</span>
+            <button
+                type="button"
+                onClick={handleLogout}
+                className="iconbtn nav-logout-btn"
+                aria-label={t('Terminar sessão', 'Sign out', 'Logga ut')}
+                title={t('Terminar sessão', 'Sign out', 'Logga ut')}
+            >
+                <LogOut size={18} aria-hidden="true" />
+            </button>
+        </div>
+    );
 
     return (
         <div className="page-container">
-            {/* Navigation */}
-            <nav className={navClass}>
-                <div className="nav-inner">
-                    <Link to="/" className="nav-logo">
-                        <img src={logoImg} alt="70.30" />
-                    </Link>
+            <a className="skip" href="#conteudo" onClick={skipToContent}>
+                <T pt="Saltar para o conteúdo" en="Skip to content" sv="Hoppa till innehållet" />
+            </a>
 
-                    {/* Desktop: role badge + logout right after logo */}
-                    {user && (
-                        <div className="nav-user-info">
-                            <span className="nav-role-badge">{user.role}</span>
-                            <button onClick={handleLogout} className="nav-logout-btn" title="Logout">
-                                <LogOut size={18} />
-                            </button>
-                        </div>
-                    )}
+            <header className={`nav ${scrolled ? 'scrolled' : ''} ${manyLinks ? 'nav--many' : ''}`}>
+                <div className="container nav-inner">
+                    <Logo
+                        className="nav-logo"
+                        label={t('70.30, página inicial', '70.30, home page', '70.30, startsida')}
+                        onClick={closeMobile}
+                    />
 
-                    {/* Auth pages: only back + lang switcher, no nav links */}
-                    {!user && isAuthPage && (
+                    {!user && isAuthPage ? (
+                        /* Sign-in pages: only the way back and the languages */
                         <div className="nav-auth-controls">
-                            <button onClick={() => navigate('/')} className="nav-back-btn">
-                                <ArrowLeft size={15} />
+                            <button type="button" onClick={() => navigate('/')} className="textbtn nav-back-btn">
+                                <ArrowLeft size={16} aria-hidden="true" />
                                 <T pt="Voltar" en="Back" sv="Tillbaka" />
                             </button>
-                            <div className="nav-lang">
-                                <button onClick={() => setLang('pt')} className={lang === 'pt' ? 'active' : ''}>PT</button>
-                                <button onClick={() => setLang('en')} className={lang === 'en' ? 'active' : ''}>EN</button>
-                                <button onClick={() => setLang('sv')} className={lang === 'sv' ? 'active' : ''}>SV</button>
-                            </div>
+                            {langSwitch}
                         </div>
-                    )}
+                    ) : (
+                        <>
+                            <div className={`nav-menu ${mobileOpen ? 'is-open' : ''}`} id="nav-menu">
+                                <nav aria-label={t('Principal', 'Main', 'Huvud')}>
+                                    <ul className={`nav-links ${mobileOpen ? 'mobile-open' : ''}`}>
+                                        {!user ? (
+                                            <>
+                                                <li><a href="#how" onClick={goToSection('how')}><T pt="Como funciona" en="How it works" sv="Hur det fungerar" /></a></li>
+                                                <li><a href="#services" onClick={goToSection('services')}><T pt="Serviços" en="Services" sv="Tjänster" /></a></li>
+                                                <li><a href="#reviews" onClick={goToSection('reviews')}><T pt="Avaliações" en="Reviews" sv="Omdömen" /></a></li>
+                                                <li><a href="#cities" onClick={goToSection('cities')}><T pt="Cidades" en="Cities" sv="Städer" /></a></li>
+                                                <li><a href="#faq" onClick={goToSection('faq')}>FAQ</a></li>
+                                            </>
+                                        ) : (
+                                            <>
+                                                {['CLIENT', 'MENTEE', 'APPRENTICE'].includes(user.role) && (
+                                                    <>
+                                                        <li><NavLink to="/client" end onClick={closeMobile}><T pt="Início" en="Home" sv="Hem" /></NavLink></li>
+                                                        <li><NavLink to="/client/services" onClick={closeMobile}><T pt="Serviços" en="Services" sv="Tjänster" /></NavLink></li>
+                                                        <li><NavLink to="/client/bookings" onClick={closeMobile}><T pt="As minhas reservas" en="My Bookings" sv="Mina bokningar" /></NavLink></li>
+                                                        <li><NavLink to="/client/profile" onClick={closeMobile}><T pt="O meu perfil" en="My Profile" sv="Min profil" /></NavLink></li>
+                                                    </>
+                                                )}
 
-                    <ul className={`nav-links ${mobileOpen ? 'mobile-open' : ''} ${isAuthPage && !user ? 'nav-links-hidden' : ''}`}>
-                        {!user ? (
-                            <>
-                                {!isAuthPage && (
-                                    <>
-                                        <li><a href="#how" onClick={closeMobile}><T pt="Como funciona" en="How it works" sv="Hur det fungerar" /></a></li>
-                                        <li><a href="#services" onClick={closeMobile}><T pt="Serviços" en="Services" sv="Tjänster" /></a></li>
-                                        <li><a href="#reviews" onClick={closeMobile}><T pt="Avaliações" en="Reviews" sv="Omdömen" /></a></li>
-                                        <li><a href="#cities" onClick={closeMobile}><T pt="Cidades" en="Cities" sv="Städer" /></a></li>
-                                        <li><a href="#faq" onClick={closeMobile}>FAQ</a></li>
-                                    </>
-                                )}
+                                                {(['MASTER', 'MENTOR', 'APPRENTICE'].includes(user.role)) && (
+                                                    <>
+                                                        <li><NavLink to="/pro" end onClick={closeMobile}><T pt="Os meus gigs" en="My Gigs" sv="Mina jobb" /></NavLink></li>
+                                                        <li><NavLink to="/pro/community" onClick={closeMobile}><T pt="Comunidade" en="Community" sv="Gemenskap" /></NavLink></li>
+                                                        <li><NavLink to="/pro/inbox" onClick={closeMobile}><T pt="Mensagens" en="Messages" sv="Meddelanden" /></NavLink></li>
+                                                    </>
+                                                )}
 
-                                {!isAuthPage && (
-                                <li className="nav-actions-wrapper">
-                                    <div className="nav-top-row">
-                                        <div className="nav-lang">
-                                            <button onClick={() => setLang('pt')} className={lang === 'pt' ? 'active' : ''}>PT</button>
-                                            <button onClick={() => setLang('en')} className={lang === 'en' ? 'active' : ''}>EN</button>
-                                            <button onClick={() => setLang('sv')} className={lang === 'sv' ? 'active' : ''}>SV</button>
-                                        </div>
-                                        <button className="nav-cart-btn" title="Cart">
-                                            <ShoppingCart size={18} />
-                                            <span className={`cart-badge ${cartCount === 0 ? 'empty' : ''}`}>{cartCount}</span>
-                                        </button>
-                                    </div>
-                                </li>
-                                )}
-                            </>
-                        ) : (
-                            <>
-                                {/* Mobile-only: role badge + logout grouped + right-aligned */}
-                                <li className="nav-user-info-mobile">
-                                    <span className="nav-role-badge">{user.role}</span>
-                                    <button onClick={handleLogout} className="nav-logout-btn" title="Logout">
-                                        <LogOut size={18} />
+                                                {user.role === 'ADMIN' && (
+                                                    <li><NavLink to="/admin" onClick={closeMobile}>Admin Panel</NavLink></li>
+                                                )}
+                                            </>
+                                        )}
+                                    </ul>
+                                </nav>
+
+                                <div className="nav-menu-foot">
+                                    {langSwitch}
+                                    {userInfo}
+                                    {!user && (
+                                        <Button as={Link} to="/login" size="sm" className="nav-cta" onClick={closeMobile}>
+                                            <T pt="Entrar" en="Sign in" sv="Logga in" />
+                                        </Button>
+                                    )}
+                                </div>
+                            </div>
+
+                            <div className="nav-tools">
+                                {user ? (
+                                    <NotificationBell />
+                                ) : (
+                                    <button type="button" className="iconbtn nav-cart-btn" title={t('Carrinho', 'Cart', 'Varukorg')} aria-label={t('Carrinho', 'Cart', 'Varukorg')}>
+                                        <ShoppingCart size={18} aria-hidden="true" />
+                                        <span className={`cart-badge ${cartCount === 0 ? 'empty' : ''}`}>{cartCount}</span>
                                     </button>
-                                </li>
-
-                                {['CLIENT', 'MENTEE', 'APPRENTICE'].includes(user.role) && (
-                                    <>
-                                        <li><Link to="/client" onClick={closeMobile}><T pt="Início" en="Home" sv="Hem" /></Link></li>
-                                        <li><Link to="/client/services" onClick={closeMobile}><T pt="Serviços" en="Services" sv="Tjänster" /></Link></li>
-                                        <li><Link to="/client/bookings" onClick={closeMobile}><T pt="As minhas reservas" en="My Bookings" sv="Mina bokningar" /></Link></li>
-                                        <li><Link to="/client/profile" onClick={closeMobile}><T pt="O meu perfil" en="My Profile" sv="Min profil" /></Link></li>
-                                    </>
                                 )}
-
-                                {(['MASTER', 'MENTOR', 'APPRENTICE'].includes(user.role)) && (
-                                    <>
-                                        <li><Link to="/pro" onClick={closeMobile}><T pt="Os meus gigs" en="My Gigs" sv="Mina jobb" /></Link></li>
-                                        <li><Link to="/pro/community" onClick={closeMobile}><T pt="Comunidade" en="Community" sv="Gemenskap" /></Link></li>
-                                        <li><Link to="/pro/inbox" onClick={closeMobile}><T pt="Mensagens" en="Messages" sv="Meddelanden" /></Link></li>
-                                    </>
-                                )}
-
-                                {user.role === 'ADMIN' && (
-                                    <li><Link to="/admin" onClick={closeMobile}>Admin Panel</Link></li>
-                                )}
-
-                                <li className="nav-actions-wrapper">
-                                    <div className="nav-top-row">
-                                        <div className="nav-lang">
-                                            <button onClick={() => setLang('pt')} className={lang === 'pt' ? 'active' : ''}>PT</button>
-                                            <button onClick={() => setLang('en')} className={lang === 'en' ? 'active' : ''}>EN</button>
-                                            <button onClick={() => setLang('sv')} className={lang === 'sv' ? 'active' : ''}>SV</button>
-                                        </div>
-                                        <NotificationBell scrolled={scrolled} />
-                                    </div>
-                                </li>
-                            </>
-                        )}
-                    </ul>
-
-                    {!isAuthPage && (
-                        <button
-                            className="nav-mobile-toggle"
-                            onClick={() => setMobileOpen(!mobileOpen)}
-                            aria-label="Menu"
-                        >
-                            {mobileOpen ? <X size={24} /> : <Menu size={24} />}
-                        </button>
+                                <button
+                                    type="button"
+                                    className="nav-toggle nav-mobile-toggle"
+                                    onClick={() => setMenuPath(mobileOpen ? null : location.pathname)}
+                                    aria-expanded={mobileOpen}
+                                    aria-controls="nav-menu"
+                                    aria-label={t('Abrir ou fechar o menu', 'Open or close the menu', 'Öppna eller stäng menyn')}
+                                />
+                            </div>
+                        </>
                     )}
                 </div>
-            </nav>
+            </header>
 
-            {/* Main Content */}
-            <main style={{ flex: 1 }}>
+            <main id="conteudo" tabIndex={-1} ref={mainRef}>
                 <Outlet />
             </main>
 
-            {/* Footer */}
             <footer className="footer">
-                <div className="footer-inner">
+                <div className="container footer-inner">
                     <div className="footer-grid">
                         <div className="footer-brand">
-                            <Link to="/" className="footer-logo">
-                                <img src={logoImg} alt="70.30" />
-                            </Link>
+                            <Logo className="footer-logo" label={t('70.30, página inicial', '70.30, home page', '70.30, startsida')} />
                             <p><T pt="O serviço que precisas, sempre perto de ti. A plataforma que une gerações." en="The service you need, always near you. Bridging generations through skilled service and mentorship." sv="Tjänsten du behöver, alltid nära dig. Broar mellan generationer." /></p>
                         </div>
                         <div className="footer-col">
                             <h4><T pt="Plataforma" en="Platform" sv="Plattform" /></h4>
                             <ul className="footer-links">
-                                <li><a href="#how"><T pt="Como funciona" en="How it Works" sv="Hur det fungerar" /></a></li>
-                                <li><a href="#services"><T pt="Serviços" en="Services" sv="Tjänster" /></a></li>
-                                <li><a href="#reviews"><T pt="Avaliações" en="Reviews" sv="Omdömen" /></a></li>
-                                <li><a href="#cities"><T pt="Cidades" en="Cities" sv="Städer" /></a></li>
-                                <li><a href="#faq">FAQ</a></li>
+                                <li><a href="#how" onClick={goToSection('how')}><T pt="Como funciona" en="How it Works" sv="Hur det fungerar" /></a></li>
+                                <li><a href="#services" onClick={goToSection('services')}><T pt="Serviços" en="Services" sv="Tjänster" /></a></li>
+                                <li><a href="#reviews" onClick={goToSection('reviews')}><T pt="Avaliações" en="Reviews" sv="Omdömen" /></a></li>
+                                <li><a href="#cities" onClick={goToSection('cities')}><T pt="Cidades" en="Cities" sv="Städer" /></a></li>
+                                <li><a href="#faq" onClick={goToSection('faq')}>FAQ</a></li>
                             </ul>
                         </div>
                         <div className="footer-col">
@@ -207,7 +252,8 @@ const MainLayout = () => {
                         </div>
                     </div>
                     <div className="footer-bottom">
-                        <p>&copy; 2026 70.30 — <T pt="Serviços Domésticos de Confiança." en="Trusted Home Services." sv="Pålitliga Hemtjänster." /> <T pt="Todos os direitos reservados." en="All rights reserved." sv="Alla rättigheter förbehållna." /></p>
+                        <span>&copy; 2026 70.30</span>
+                        <span><T pt="Serviços Domésticos de Confiança." en="Trusted Home Services." sv="Pålitliga Hemtjänster." /> <T pt="Todos os direitos reservados." en="All rights reserved." sv="Alla rättigheter förbehållna." /></span>
                     </div>
                 </div>
             </footer>
