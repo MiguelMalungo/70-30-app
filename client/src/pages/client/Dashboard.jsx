@@ -3,13 +3,14 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { T, useLang } from '../../context/LanguageContext';
 import {
-  Search, CalendarClock, User, ArrowRight, Star,
+  Search, CalendarClock, User, ArrowRight, Landmark,
   Clock, CheckCircle, AlertCircle, ChevronRight, Loader,
 } from 'lucide-react';
 import { bookingsAPI } from '../../services/api';
 import useAnalytics from '../../hooks/useAnalytics';
 import { CATEGORIES, MOCK_BOOKINGS, getLabel } from '../../data/mockData';
 import PageMeta from '../../components/ui/PageMeta';
+import Price from '../../components/ui/Price';
 import './Dashboard.css';
 
 const STATUS_CONFIG = {
@@ -103,25 +104,11 @@ const Dashboard = () => {
               </h1>
               <p>
                 <T
-                  pt="O que precisas hoje? Temos mais de 200 serviços disponíveis perto de ti."
-                  en="What do you need today? We have over 200 services available near you."
-                  sv="Vad behöver du idag? Vi har över 200 tjänster tillgängliga nära dig."
+                  pt="O que precisas hoje? Pagas 30% menos do que o preço de mercado. A autarquia paga os outros 30%."
+                  en="What do you need today? You pay 30% less than the market price. The council pays the other 30%."
+                  sv="Vad behöver du idag? Du betalar 30% mindre än marknadspriset. Kommunen betalar de andra 30%."
                 />
               </p>
-            </div>
-            <div className="stats dash-hero-stats">
-              <div className="stat dash-stat">
-                <strong>200+</strong>
-                <span><T pt="Serviços disponíveis" en="Services available" sv="Tjänster tillgängliga" /></span>
-              </div>
-              <div className="stat dash-stat">
-                <strong>4.8 ★</strong>
-                <span><T pt="Avaliação média" en="Average rating" sv="Genomsnittsbetyg" /></span>
-              </div>
-              <div className="stat dash-stat">
-                <strong>163</strong>
-                <span><T pt="Profissionais activos" en="Active professionals" sv="Aktiva proffs" /></span>
-              </div>
             </div>
           </div>
         </div>
@@ -206,7 +193,7 @@ const Dashboard = () => {
                         <cfg.Icon size={12} aria-hidden="true" />
                         {getLabel(cfg.label, lang)}
                       </div>
-                      <div className="dash-booking-price">€{booking.price.toFixed(2)}</div>
+                      <Price market={booking.price} stack className="dash-booking-price" />
                     </div>
                   </div>
                 );
@@ -235,9 +222,7 @@ const Dashboard = () => {
                 <span className="dash-cat-icon" aria-hidden="true"><cat.Icon size={22} /></span>
                 <span className="dash-cat-info">
                   <span className="dash-cat-name">{getLabel(cat.name, lang)}</span>
-                  <span className="dash-cat-price">
-                    <T pt="A partir de" en="From" sv="Från" /> €{cat.startingFrom.toFixed(2)}
-                  </span>
+                  <Price market={cat.startingFrom} from className="dash-cat-price" />
                 </span>
               </Link>
             ))}
@@ -250,8 +235,8 @@ const Dashboard = () => {
         <div className="container">
           <div className="facts__in dash-trust-items">
             <div className="facts__item dash-trust-item">
-              <Star size={20} fill="currentColor" aria-hidden="true" />
-              <strong><T pt="4.8 de avaliação média" en="4.8 average rating" sv="4.8 genomsnittsbetyg" /></strong>
+              <Landmark size={20} aria-hidden="true" />
+              <strong><T pt="A autarquia paga 30%" en="The council pays 30%" sv="Kommunen betalar 30%" /></strong>
             </div>
             <div className="facts__item dash-trust-item">
               <CheckCircle size={20} aria-hidden="true" />

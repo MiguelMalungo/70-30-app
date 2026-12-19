@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import {
-  Clock, CheckCircle, XCircle, Star,
+  Clock, CheckCircle, XCircle,
   ShieldCheck, CalendarClock, Headphones, ArrowRight, Loader,
 } from 'lucide-react';
 import { T, useLang } from '../../context/LanguageContext';
@@ -9,6 +9,7 @@ import { CATEGORIES, SUBCATEGORIES, PROFESSIONALS, getLabel } from '../../data/m
 import { mentorSearchAPI } from '../../services/api';
 import useAnalytics, { AnalyticsEvents } from '../../hooks/useAnalytics';
 import PageMeta from '../../components/ui/PageMeta';
+import { splitPrice, eur } from '../../utils/money';
 import Button from '../../components/ui/Button';
 import './ServiceDetailPage.css';
 
@@ -22,12 +23,9 @@ const mapBackendPro = (item) => {
     name,
     initials,
     avatar: item.avatar || null,
-    rating: 4.8,                        // backend has no rating yet — placeholder
-    reviewCount: 0,
     bio: item.bio || '',
     yearsExp: item.years_of_experience || 0,
     location: item.distance_km != null ? `${item.distance_km} km` : '',
-    pricePerHour: 50,                   // no price model yet — placeholder
     badge: item.proficiency === 'MASTER' ? 'MASTER' : 'EXPERT',
     verifiedSince: 2024,
     completedJobs: 0,
@@ -86,40 +84,6 @@ const ServiceDetailPage = () => {
     })();
     return () => { cancelled = true; };
   }, [category]);
-
-  // Mock reviews for this service
-  const serviceReviews = [
-    {
-      id: 1,
-      initials: 'MF',
-      name: 'Maria Fernanda',
-      rating: 5,
-      date: '2026-02-15',
-      text: lang === 'en'
-        ? 'Excellent work! Very professional and punctual. Fixed everything in less than an hour. Highly recommend!'
-        : 'Trabalho excelente! Muito profissional e pontual. Resolveu tudo em menos de uma hora. Recomendo!',
-    },
-    {
-      id: 2,
-      initials: 'JR',
-      name: 'João Rodrigues',
-      rating: 5,
-      date: '2026-01-28',
-      text: lang === 'en'
-        ? 'Showed up on time, had all the tools and resolved the issue immediately. Great value for money.'
-        : 'Apareceu a horas, tinha todas as ferramentas e resolveu o problema imediatamente. Excelente preço.',
-    },
-    {
-      id: 3,
-      initials: 'AS',
-      name: 'Ana Sousa',
-      rating: 4,
-      date: '2026-01-10',
-      text: lang === 'en'
-        ? 'Very professional service. Small delay at the start but the quality of work was impeccable.'
-        : 'Serviço muito profissional. Pequeno atraso no início mas a qualidade do trabalho foi impecável.',
-    },
-  ];
 
   if (!cat || !service) {
     return (
@@ -190,57 +154,34 @@ const ServiceDetailPage = () => {
               </ul>
             </div>
 
-            {/* Reviews */}
-            <div className="sdp-section">
-              <h2>
-                <T pt="Avaliações" en="Reviews" sv="Omdömen" />
-                <span className="sdp-reviews-count">
-                  ({serviceReviews.length})
-                </span>
-              </h2>
-              <div className="sdp-reviews-list">
-                {serviceReviews.map(review => (
-                  <div key={review.id} className="sdp-review-card">
-                    <div className="avatar sdp-review-avatar" aria-hidden="true">{review.initials}</div>
-                    <div className="sdp-review-body">
-                      <div className="sdp-review-top">
-                        <strong>{review.name}</strong>
-                        <div className="sdp-review-stars" role="img" aria-label={`${review.rating}/5`}>
-                          {[...Array(review.rating)].map((_, i) => (
-                            <Star key={i} size={14} fill="currentColor" aria-hidden="true" />
-                          ))}
-                        </div>
-                        <span className="sdp-review-date">
-                          {new Date(review.date).toLocaleDateString(
-                            lang === 'en' ? 'en-GB' : lang === 'sv' ? 'sv-SE' : 'pt-PT',
-                            { day: 'numeric', month: 'short', year: 'numeric' }
-                          )}
-                        </span>
-                      </div>
-                      <p className="sdp-review-text">&ldquo;{review.text}&rdquo;</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
           </div>
 
           {/* ── Sidebar ── */}
           <aside className="sdp-sidebar">
             <div className="panel sdp-price-box">
               <div className="sdp-price-label">
-                <T pt="A partir de" en="Starting from" sv="Från" />
+                <T pt="Pagas a partir de" en="You pay from" sv="Du betalar från" />
               </div>
-              <div className="sdp-price-value">€{service.price.toFixed(2)}</div>
+              <div className="sdp-price-value">{eur(splitPrice(service.price).resident)}</div>
+              <dl className="rows sdp-price-split">
+                <div>
+                  <dt><T pt="Preço de mercado" en="Market price" sv="Marknadspris" /></dt>
+                  <dd><del>{eur(service.price)}</del></dd>
+                </div>
+                <div className="is-city">
+                  <dt><T pt="A autarquia paga" en="The council pays" sv="Kommunen betalar" /></dt>
+                  <dd>{eur(splitPrice(service.price).city)}</dd>
+                </div>
+              </dl>
               <div className="sdp-duration-pill">
                 <Clock size={16} aria-hidden="true" />
                 {getLabel(service.duration, lang)}
               </div>
               <p className="sdp-price-note">
                 <T
-                  pt="Preço fixo. Sem surpresas. Confirmado antes de iniciar."
-                  en="Fixed price. No surprises. Confirmed before starting."
-                  sv="Fast pris. Inga överraskningar. Bekräftat innan start."
+                  pt="Preço fixo, confirmado antes de iniciar. A autarquia paga os outros 30%, que são o salário do aprendiz. O mentor recebe o que pagas."
+                  en="Fixed price, confirmed before starting. The council pays the other 30%, which is the apprentice's wage. The mentor gets what you pay."
+                  sv="Fast pris, bekräftat innan start. Kommunen betalar de andra 30%, som är lärlingens lön. Mentorn får det du betalar."
                 />
               </p>
               <Button
@@ -300,15 +241,12 @@ const ServiceDetailPage = () => {
                     <div className="sdp-pro-name">{pro.name}</div>
                     <div className="sdp-pro-location">{pro.location}</div>
                     <div className="sdp-pro-meta">
-                      <span className="sdp-pro-rating">
-                        <Star size={14} fill="currentColor" aria-hidden="true" /> {pro.rating}
-                      </span>
-                      <span className="sdp-pro-reviews">({pro.reviewCount})</span>
-                      <span className="tag sdp-pro-badge">
-                        {pro.badge}
+                      <span className="tag tag--70 sdp-pro-badge">
+                        {pro.badge === 'MASTER'
+                          ? <T pt="Mestre" en="Master" sv="Mästare" />
+                          : <T pt="Mentor" en="Mentor" sv="Mentor" />}
                       </span>
                     </div>
-                    <div className="sdp-pro-price">€{pro.pricePerHour}/h</div>
                   </div>
                   <button
                     type="button"

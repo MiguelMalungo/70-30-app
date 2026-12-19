@@ -12,6 +12,7 @@ import useAnalytics from '../../hooks/useAnalytics';
 import PageMeta from '../../components/ui/PageMeta';
 import Dialog from '../../components/ui/Dialog';
 import Button from '../../components/ui/Button';
+import { splitPrice, eur } from '../../utils/money';
 import './Dashboard.css';
 
 const STATUS_CONFIG = {
@@ -22,9 +23,13 @@ const STATUS_CONFIG = {
   REJECTED:  { icon: XCircle,     cls: 'pro-status-cancelled pill--off',  pt: 'Rejeitado', en: 'Rejected',  sv: 'Avvisat' },
 };
 
-const PLATFORM_CUT = 0.50;
-const MENTOR_CUT   = 0.25;
-const MENTEE_CUT   = 0.25;
+// The money model lives in utils/money: the mentor gets 70% of a job's market value (what the
+// resident pays), the apprentice 30% (paid by the autarquia), and the platform nothing.
+const isApprenticeRole = (role) => role === 'APPRENTICE' || role === 'MENTEE';
+const myShare = (price, role) => {
+  const split = splitPrice(price);
+  return isApprenticeRole(role) ? split.apprentice : split.mentor;
+};
 
 const mapBooking = (b) => {
   const start = new Date(b.start_time);
@@ -38,16 +43,16 @@ const mapBooking = (b) => {
     date: start.toISOString().split('T')[0],
     time: start.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' }),
     address: b.address || '', note: b.note || '',
-    price, myPayout: price * MENTOR_CUT, status: b.status,
+    price, status: b.status,
   };
 };
 
 const MOCK_GIGS = [
-  { id: 101, clientName: 'Mariana Silva', clientInitials: 'MS', service: 'Reparação de torneira', category: 'Canalização', categorySlug: 'canalizacao', date: '2026-03-18', time: '10:00', address: 'Rua Augusta 22, Lisboa', note: 'Torneira a pingar há 3 dias.', price: 80, myPayout: 20, status: 'PENDING' },
-  { id: 102, clientName: 'Carlos Fonseca', clientInitials: 'CF', service: 'Instalação de tomadas', category: 'Eletricidade', categorySlug: 'eletricidade', date: '2026-03-20', time: '14:00', address: 'Av. da Liberdade 100, Lisboa', note: '', price: 120, myPayout: 30, status: 'PENDING' },
-  { id: 103, clientName: 'Ana Rodrigues', clientInitials: 'AR', service: 'Montagem de móveis IKEA', category: 'Montagem', categorySlug: 'montagem', date: '2026-03-16', time: '09:00', address: 'Rua de Santa Catarina 5, Porto', note: 'Mesa e 2 cadeiras.', price: 60, myPayout: 15, status: 'ACCEPTED' },
-  { id: 104, clientName: 'Pedro Matos', clientInitials: 'PM', service: 'Pintura de quarto', category: 'Pintura', categorySlug: 'pintura', date: '2026-03-10', time: '08:00', address: 'Rua do Carmo 14, Lisboa', note: '', price: 180, myPayout: 45, status: 'COMPLETED' },
-  { id: 105, clientName: 'Sofia Torres', clientInitials: 'ST', service: 'Corte de relva', category: 'Jardim', categorySlug: 'jardim', date: '2026-03-08', time: '11:00', address: 'Rua das Flores 8, Cascais', note: '', price: 50, myPayout: 12.5, status: 'COMPLETED' },
+  { id: 101, clientName: 'Mariana Silva', clientInitials: 'MS', service: 'Reparação de torneira', category: 'Canalização', categorySlug: 'canalizacao', date: '2026-03-18', time: '10:00', address: 'Rua Augusta 22, Lisboa', note: 'Torneira a pingar há 3 dias.', price: 80, status: 'PENDING' },
+  { id: 102, clientName: 'Carlos Fonseca', clientInitials: 'CF', service: 'Instalação de tomadas', category: 'Eletricidade', categorySlug: 'eletricidade', date: '2026-03-20', time: '14:00', address: 'Av. da Liberdade 100, Lisboa', note: '', price: 120, status: 'PENDING' },
+  { id: 103, clientName: 'Ana Rodrigues', clientInitials: 'AR', service: 'Montagem de móveis IKEA', category: 'Montagem', categorySlug: 'montagem', date: '2026-03-16', time: '09:00', address: 'Rua de Santa Catarina 5, Porto', note: 'Mesa e 2 cadeiras.', price: 60, status: 'ACCEPTED' },
+  { id: 104, clientName: 'Pedro Matos', clientInitials: 'PM', service: 'Pintura de quarto', category: 'Pintura', categorySlug: 'pintura', date: '2026-03-10', time: '08:00', address: 'Rua do Carmo 14, Lisboa', note: '', price: 180, status: 'COMPLETED' },
+  { id: 105, clientName: 'Sofia Torres', clientInitials: 'ST', service: 'Corte de relva', category: 'Jardim', categorySlug: 'jardim', date: '2026-03-08', time: '11:00', address: 'Rua das Flores 8, Cascais', note: '', price: 50, status: 'COMPLETED' },
 ];
 
 const COLUMNS = [
@@ -56,7 +61,7 @@ const COLUMNS = [
   { key: 'COMPLETED', pt: 'Histórico',      en: 'History',       sv: 'Historik',    color: 'green' },
 ];
 
-const JobDetailsModal = ({ booking, onClose, onAccept, onReject, actionLoading, lang }) => {
+const JobDetailsModal = ({ booking, onClose, onAccept, onReject, actionLoading, lang, role }) => {
   if (!booking) return null;
   const cfg = STATUS_CONFIG[booking.status] || STATUS_CONFIG.PENDING;
   const StatusIcon = cfg.icon;
@@ -76,11 +81,17 @@ const JobDetailsModal = ({ booking, onClose, onAccept, onReject, actionLoading, 
       <div className="pro-modal-payout">
         <h3 className="pro-modal-payout-title"><Banknote size={16} aria-hidden="true" /><T pt="Divisão de pagamento" en="Payment split" sv="Betalningsdelning" /></h3>
         <div className="rows pro-modal-payout-rows">
-          <div className="pro-modal-payout-row"><span className="k"><T pt="Valor total" en="Total value" sv="Totalvärde" /></span><strong className="v">€{booking.price.toFixed(2)}</strong></div>
-          <div className="pro-modal-payout-row muted"><span className="k"><T pt="Plataforma (50%)" en="Platform (50%)" sv="Plattform (50%)" /></span><span className="v">−€{(booking.price * PLATFORM_CUT).toFixed(2)}</span></div>
-          <div className="pro-modal-payout-row muted is-30"><span className="k"><span className="dot dot--30" aria-hidden="true" /><T pt="Aprendiz (25%)" en="Apprentice (25%)" sv="Lärling (25%)" /></span><span className="v">−€{(booking.price * MENTEE_CUT).toFixed(2)}</span></div>
-          <div className="pro-modal-payout-row highlight is-70"><span className="k"><span className="dot" aria-hidden="true" /><T pt="O teu ganho (25%)" en="Your payout (25%)" sv="Din utbetalning (25%)" /></span><strong className="v">€{booking.myPayout.toFixed(2)}</strong></div>
+          <div className="pro-modal-payout-row"><span className="k"><T pt="Valor do trabalho" en="Job value" sv="Jobbets värde" /></span><strong className="v">{eur(booking.price)}</strong></div>
+          <div className={`pro-modal-payout-row is-70${isApprenticeRole(role) ? ' muted' : ' highlight'}`}><span className="k"><span className="dot" aria-hidden="true" />{isApprenticeRole(role) ? <T pt="Mentor (70%)" en="Mentor (70%)" sv="Mentor (70%)" /> : <T pt="O teu ganho (70%)" en="Your payout (70%)" sv="Din utbetalning (70%)" />}</span><span className="v">{eur(splitPrice(booking.price).mentor)}</span></div>
+          <div className={`pro-modal-payout-row is-30${isApprenticeRole(role) ? ' highlight' : ' muted'}`}><span className="k"><span className="dot dot--30" aria-hidden="true" />{isApprenticeRole(role) ? <T pt="O teu ganho (30%)" en="Your payout (30%)" sv="Din utbetalning (30%)" /> : <T pt="Aprendiz (30%)" en="Apprentice (30%)" sv="Lärling (30%)" />}</span><span className="v">{eur(splitPrice(booking.price).apprentice)}</span></div>
         </div>
+        <p className="money-note pro-modal-note">
+          <T
+            pt="O cliente paga 70% e isso é o ganho do mentor. Os 30% do aprendiz são pagos pela autarquia. A plataforma não fica com nada."
+            en="The client pays 70%, which is the mentor's payout. The apprentice's 30% is paid by the council. The platform keeps nothing."
+            sv="Kunden betalar 70%, vilket är mentorns utbetalning. Lärlingens 30% betalas av kommunen. Plattformen behåller ingenting."
+          />
+        </p>
       </div>
       {booking.status === 'PENDING' && (
         <div className="modal-actions pro-modal-actions">
@@ -149,7 +160,7 @@ const ProDashboard = () => {
     setSelectedBooking(null);
   };
 
-  const totalEarned  = bookings.filter(b => b.status === 'COMPLETED').reduce((s, b) => s + b.myPayout, 0);
+  const totalEarned  = bookings.filter(b => b.status === 'COMPLETED').reduce((s, b) => s + myShare(b.price, user?.role), 0);
   const activeCount  = bookings.filter(b => b.status === 'ACCEPTED').length;
   const pendingCount = bookings.filter(b => b.status === 'PENDING').length;
   const doneCount    = bookings.filter(b => ['COMPLETED', 'CANCELLED', 'REJECTED'].includes(b.status)).length;
@@ -219,7 +230,7 @@ const ProDashboard = () => {
                           {booking.address && <span className="pro-gig-meta-item"><MapPin size={14} aria-hidden="true" /><span>{booking.address.split(',')[0]}</span></span>}
                         </div>
                         <div className="pro-gig-footer">
-                          <span className="pro-gig-payout"><Banknote size={15} aria-hidden="true" />€{booking.myPayout.toFixed(2)}</span>
+                          <span className="pro-gig-payout"><Banknote size={15} aria-hidden="true" />{eur(myShare(booking.price, user?.role))}</span>
                           {col.key === 'PENDING' && (
                             <div className="pro-gig-quick-actions">
                               <button
@@ -249,7 +260,7 @@ const ProDashboard = () => {
         )}
       </div>
 
-      <JobDetailsModal booking={selectedBooking} onClose={() => setSelectedBooking(null)} onAccept={handleAccept} onReject={handleReject} actionLoading={actionLoading} lang={lang} />
+      <JobDetailsModal booking={selectedBooking} onClose={() => setSelectedBooking(null)} onAccept={handleAccept} onReject={handleReject} actionLoading={actionLoading} lang={lang} role={user?.role} />
     </div>
   );
 };

@@ -67,7 +67,7 @@ const Login = () => {
 
     return (
         <div className="auth-page">
-            <PageMeta title="Login" />
+            <PageMeta title={t('Entrar', 'Sign in', 'Logga in')} />
             <div className="container auth-wrap">
 
                 {/* What this page is for, and which side you are on */}
@@ -184,12 +184,6 @@ const Login = () => {
                                     ? t('A entrar…', 'Signing in…', 'Loggar in…')
                                     : t('Entrar', 'Sign in', 'Logga in')}
                             </Button>
-
-                            <div className="form__foot form-footer">
-                                <button type="button" className="textbtn form-link">
-                                    <T pt="Esqueci a palavra-passe" en="Forgot password" sv="Glömt lösenordet" />
-                                </button>
-                            </div>
 
                             {/* Demo quick-access buttons */}
                             <div className="auth-demo-row">

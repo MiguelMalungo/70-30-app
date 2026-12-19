@@ -2,13 +2,15 @@ import React, { useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import {
   ChevronLeft, Check,
-  Calendar, Clock, MapPin, User, Star,
+  Calendar, Clock, MapPin, User,
   CalendarClock, Loader,
 } from 'lucide-react';
 import { T, useLang } from '../../context/LanguageContext';
 import { bookingsAPI } from '../../services/api';
 import { CATEGORIES, SUBCATEGORIES, PROFESSIONALS, getLabel } from '../../data/mockData';
 import PageMeta from '../../components/ui/PageMeta';
+import Price from '../../components/ui/Price';
+import { splitPrice, eur } from '../../utils/money';
 import Button from '../../components/ui/Button';
 import useAnalytics, { AnalyticsEvents } from '../../hooks/useAnalytics';
 import { sanitizeText, sanitizeAddress } from '../../utils/sanitize';
@@ -155,7 +157,7 @@ const Wizard = () => {
           <div className="panel ws-summary">
             {sub && <div className="ws-row"><strong>{getLabel(sub.name, lang)}</strong></div>}
             {selectedPro && <div className="ws-row"><User size={16} aria-hidden="true" /> {selectedPro.name}</div>}
-            {selectedDate && <div className="ws-row"><Calendar size={16} aria-hidden="true" /> {formatDate(selectedDate)} – {selectedTime}</div>}
+            {selectedDate && <div className="ws-row"><Calendar size={16} aria-hidden="true" /> {formatDate(selectedDate)} · {selectedTime}</div>}
             {address && <div className="ws-row"><MapPin size={16} aria-hidden="true" /> {address}</div>}
           </div>
           <div className="cta ws-actions">
@@ -245,7 +247,7 @@ const Wizard = () => {
                           <span className="wz-sub-desc">{getLabel(s.shortDesc, lang)}</span>
                         </span>
                         <span className="wz-sub-right">
-                          <span className="wz-sub-price">€{s.price.toFixed(2)}</span>
+                          <Price market={s.price} stack className="wz-sub-price" />
                           <span className="wz-sub-dur">
                             <Clock size={13} aria-hidden="true" /> {getLabel(s.duration, lang)}
                           </span>
@@ -285,12 +287,8 @@ const Wizard = () => {
                         </span>
                         <span className="wz-pro-info">
                           <span className="wz-pro-name">{pro.name}</span>
-                          <span className="wz-pro-meta">
-                            <Star size={13} fill="currentColor" className="wz-star" aria-hidden="true" />
-                            {pro.rating} · {pro.location}
-                          </span>
+                          <span className="wz-pro-meta">{pro.location}</span>
                         </span>
-                        <span className="wz-pro-price">€{pro.pricePerHour}/h</span>
                       </button>
                     ))}
                   </div>
@@ -427,7 +425,7 @@ const Wizard = () => {
                     <T pt="Serviço" en="Service" sv="Tjänst" />
                   </span>
                   <span className="wz-summary-value">
-                    {sub ? getLabel(sub.name, lang) : '—'}
+                    {sub ? getLabel(sub.name, lang) : <T pt="Por indicar" en="Not set" sv="Ej angivet" />}
                     {cat && <span className="wz-summary-cat"> · {getLabel(cat.name, lang)}</span>}
                   </span>
                 </div>
@@ -451,7 +449,7 @@ const Wizard = () => {
                     <T pt="Data e hora" en="Date & time" sv="Datum och tid" />
                   </span>
                   <span className="wz-summary-value">
-                    {selectedDate ? formatDate(selectedDate) : '—'} {selectedTime && `– ${selectedTime}`}
+                    {selectedDate ? formatDate(selectedDate) : <T pt="Por indicar" en="Not set" sv="Ej angivet" />}{selectedTime && ` · ${selectedTime}`}
                   </span>
                 </div>
 
@@ -460,16 +458,32 @@ const Wizard = () => {
                   <span className="wz-summary-label">
                     <T pt="Morada" en="Address" sv="Adress" />
                   </span>
-                  <span className="wz-summary-value">{address || '—'}</span>
+                  <span className="wz-summary-value">{address || <T pt="Por indicar" en="Not set" sv="Ej angivet" />}</span>
                 </div>
 
-                {/* Price */}
+                {/* Price: the market value, the council's 30%, and the 70% the resident pays */}
+                {sub && (
+                  <>
+                    <div className="wz-summary-row">
+                      <span className="wz-summary-label">
+                        <T pt="Preço de mercado" en="Market price" sv="Marknadspris" />
+                      </span>
+                      <span className="wz-summary-value"><del>{eur(sub.price)}</del></span>
+                    </div>
+                    <div className="wz-summary-row">
+                      <span className="wz-summary-label">
+                        <T pt="A autarquia paga (30%)" en="The council pays (30%)" sv="Kommunen betalar (30%)" />
+                      </span>
+                      <span className="wz-summary-value wz-summary-city">{eur(splitPrice(sub.price).city)}</span>
+                    </div>
+                  </>
+                )}
                 <div className="wz-summary-row wz-summary-price-row">
                   <span className="wz-summary-label">
-                    <T pt="Preço estimado" en="Estimated price" sv="Uppskattat pris" />
+                    <T pt="Pagas (70%)" en="You pay (70%)" sv="Du betalar (70%)" />
                   </span>
                   <span className="wz-summary-price">
-                    {sub ? `€${sub.price.toFixed(2)}` : '—'}
+                    {sub ? eur(splitPrice(sub.price).resident) : <T pt="Por indicar" en="Not set" sv="Ej angivet" />}
                     <span className="wz-summary-note">
                       <T pt=" (fixo)" en=" (fixed)" sv=" (fast)" />
                     </span>

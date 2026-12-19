@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { T, useLang } from '../../context/LanguageContext';
 import {
-  Users, Flag, BarChart3, Tag, Ban,
+  Users, Flag, Tag, Ban,
   CheckCircle, Loader, AlertTriangle,
-  TrendingUp, Search, ChevronDown, ChevronUp,
+  Search, ChevronDown, ChevronUp,
 } from 'lucide-react';
 import api from '../../services/api';
 import PageMeta from '../../components/ui/PageMeta';
+import { roleLabel } from '../../utils/roles';
 import './Dashboard.css';
 
 /* ── Mock data ── */
@@ -27,12 +28,6 @@ const MOCK_CATEGORIES = [
   { id: 6, slug: 'jardim', name: 'Jardim', active: false, proCount: 8 },
 ];
 
-const STATS = [
-  { icon: Users, label: { pt: 'Total utilizadores', en: 'Total users', sv: 'Totalt användare' }, value: '163' },
-  { icon: BarChart3, label: { pt: 'Reservas este mês', en: 'Bookings this month', sv: 'Bokningar denna månad' }, value: '412' },
-  { icon: TrendingUp, label: { pt: 'Receita (mês)', en: 'Revenue (month)', sv: 'Intäkter (månad)' }, value: '€18.4k' },
-  { icon: Flag, label: { pt: 'Sinalizados', en: 'Flagged', sv: 'Flaggade' }, value: '2' },
-];
 
 const AdminDashboard = () => {
   const { lang } = useLang();
@@ -91,7 +86,11 @@ const AdminDashboard = () => {
             <p><T pt="Gere utilizadores, categorias e monitoriza a plataforma." en="Manage users, categories and monitor the platform." sv="Hantera användare, kategorier och övervaka plattformen." /></p>
           </div>
           <div className="stats admin-hero-stats">
-            {STATS.map((s, i) => (
+            {[
+              // counted from the list below; bookings and revenue stay hidden until the API reports them
+              { icon: Users, label: { pt: 'Utilizadores na lista', en: 'Users listed', sv: 'Användare i listan' }, value: users.length },
+              { icon: Flag, label: { pt: 'Sinalizados', en: 'Flagged', sv: 'Flaggade' }, value: users.filter(u => u.flagged).length },
+            ].map((s, i) => (
               <div key={i} className="stat admin-stat">
                 <s.icon size={18} aria-hidden="true" />
                 <strong>{s.value}</strong>
@@ -148,7 +147,7 @@ const AdminDashboard = () => {
                       <span className="admin-user-name">{u.name}</span>
                       <span className="admin-user-email">{u.email}</span>
                     </span>
-                    <span className={`tag admin-role-badge ${getRoleColor(u.role)}`}>{u.role}</span>
+                    <span className={`tag admin-role-badge ${getRoleColor(u.role)}`}>{roleLabel(u.role, lang)}</span>
                     {u.flagged && <span className="admin-flag-icon" role="img" aria-label={tr('Sinalizado', 'Flagged', 'Flaggad')}><AlertTriangle size={16} aria-hidden="true" /></span>}
                     {u.status === 'banned' && <span className="admin-ban-icon" role="img" aria-label={tr('Banido', 'Banned', 'Bannad')}><Ban size={16} aria-hidden="true" /></span>}
                     {expandedUser === u.id ? <ChevronUp size={18} className="admin-chevron" aria-hidden="true" /> : <ChevronDown size={18} className="admin-chevron" aria-hidden="true" />}

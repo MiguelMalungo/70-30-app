@@ -24,8 +24,7 @@
 .cp-sub-top { display: flex; justify-content: space-between; align-items: start; gap: 14px; }
 .cp-sub-name { font-size: 1.12rem; font-stretch: 100%; letter-spacing: -.01em; line-height: 1.2; min-width: 0; overflow-wrap: anywhere; }
 .cp-sub-price-wrap { display: grid; justify-items: end; flex: none; line-height: 1.15; }
-.cp-sub-from { font-size: .76rem; font-weight: 560; color: var(--soft); white-space: nowrap; }
-.cp-sub-price { font-size: 1.22rem; font-weight: 760; font-stretch: 88%; letter-spacing: -.02em; white-space: nowrap; }
+.cp-sub-price { font-size: 1.22rem; font-weight: 760; font-stretch: 88%; letter-spacing: -.02em; justify-items: end; text-align: right; }
 .cp-sub-desc { font-size: .94rem; line-height: 1.42; color: var(--soft); }
 .cp-sub-footer {
   display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;

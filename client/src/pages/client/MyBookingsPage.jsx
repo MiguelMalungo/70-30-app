@@ -9,6 +9,7 @@ import { bookingsAPI, reviewsAPI } from '../../services/api';
 import useAnalytics, { AnalyticsEvents } from '../../hooks/useAnalytics';
 import { MOCK_BOOKINGS, CATEGORIES, getLabel } from '../../data/mockData';
 import PageMeta from '../../components/ui/PageMeta';
+import Price from '../../components/ui/Price';
 import Button from '../../components/ui/Button';
 import Dialog from '../../components/ui/Dialog';
 import StarInput from '../../components/ui/StarInput';
@@ -271,7 +272,7 @@ const MyBookingsPage = () => {
 
                   {/* Card footer */}
                   <div className="mbp-card-footer">
-                    <span className="mbp-price">€{booking.price.toFixed(2)}</span>
+                    <Price market={booking.price} className="mbp-price" />
                     <div className="mbp-actions">
                       {booking.status === 'PENDING' && (
                         <button

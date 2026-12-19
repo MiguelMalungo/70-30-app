@@ -2,10 +2,11 @@ import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { Outlet, Link, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useLang, T } from '../../context/LanguageContext';
-import { LogOut, ShoppingCart, ArrowLeft } from 'lucide-react';
+import { LogOut, ArrowLeft } from 'lucide-react';
 import NotificationBell from '../ui/NotificationBell';
 import Button from '../ui/Button';
 import Logo from '../ui/Logo';
+import { roleLabel, roleTag } from '../../utils/roles';
 import './MainLayout.css';
 
 const LANGS = [
@@ -15,7 +16,6 @@ const LANGS = [
 ];
 
 /* green for the mentor's 70, orange for the apprentice's 30, plain for everyone else */
-const ROLE_TAG = { MENTOR: 'tag--70', MASTER: 'tag--70', APPRENTICE: 'tag--30' };
 
 const MainLayout = () => {
     const { user, logout } = useAuth();
@@ -26,7 +26,6 @@ const MainLayout = () => {
     const [scrolled, setScrolled] = useState(false);
     // the menu remembers the page it was opened on, so it is closed again on any other page
     const [menuPath, setMenuPath] = useState(null);
-    const [cartCount] = useState(0);
 
     const isAuthPage = ['/login', '/register'].includes(location.pathname);
     // an apprentice sees both the resident's links and the professional's: seven in all
@@ -102,7 +101,7 @@ const MainLayout = () => {
 
     const userInfo = user && (
         <div className="nav-user-info">
-            <span className={`tag nav-role-badge ${ROLE_TAG[user.role] || ''}`.trim()}>{user.role}</span>
+            <span className={`tag nav-role-badge ${roleTag(user.role)}`.trim()}>{roleLabel(user.role, lang)}</span>
             <button
                 type="button"
                 onClick={handleLogout}
@@ -147,7 +146,6 @@ const MainLayout = () => {
                                             <>
                                                 <li><a href="#how" onClick={goToSection('how')}><T pt="Como funciona" en="How it works" sv="Hur det fungerar" /></a></li>
                                                 <li><a href="#services" onClick={goToSection('services')}><T pt="Serviços" en="Services" sv="Tjänster" /></a></li>
-                                                <li><a href="#reviews" onClick={goToSection('reviews')}><T pt="Avaliações" en="Reviews" sv="Omdömen" /></a></li>
                                                 <li><a href="#cities" onClick={goToSection('cities')}><T pt="Cidades" en="Cities" sv="Städer" /></a></li>
                                                 <li><a href="#faq" onClick={goToSection('faq')}>FAQ</a></li>
                                             </>
@@ -190,14 +188,7 @@ const MainLayout = () => {
                             </div>
 
                             <div className="nav-tools">
-                                {user ? (
-                                    <NotificationBell />
-                                ) : (
-                                    <button type="button" className="iconbtn nav-cart-btn" title={t('Carrinho', 'Cart', 'Varukorg')} aria-label={t('Carrinho', 'Cart', 'Varukorg')}>
-                                        <ShoppingCart size={18} aria-hidden="true" />
-                                        <span className={`cart-badge ${cartCount === 0 ? 'empty' : ''}`}>{cartCount}</span>
-                                    </button>
-                                )}
+                                {user && <NotificationBell />}
                                 <button
                                     type="button"
                                     className="nav-toggle nav-mobile-toggle"
@@ -228,7 +219,6 @@ const MainLayout = () => {
                             <ul className="footer-links">
                                 <li><a href="#how" onClick={goToSection('how')}><T pt="Como funciona" en="How it Works" sv="Hur det fungerar" /></a></li>
                                 <li><a href="#services" onClick={goToSection('services')}><T pt="Serviços" en="Services" sv="Tjänster" /></a></li>
-                                <li><a href="#reviews" onClick={goToSection('reviews')}><T pt="Avaliações" en="Reviews" sv="Omdömen" /></a></li>
                                 <li><a href="#cities" onClick={goToSection('cities')}><T pt="Cidades" en="Cities" sv="Städer" /></a></li>
                                 <li><a href="#faq" onClick={goToSection('faq')}>FAQ</a></li>
                             </ul>
@@ -237,17 +227,8 @@ const MainLayout = () => {
                             <h4><T pt="Acesso" en="Access" sv="Åtkomst" /></h4>
                             <ul className="footer-links">
                                 <li><Link to="/login"><T pt="Entrar" en="Sign In" sv="Logga in" /></Link></li>
-                                <li><Link to="/login"><T pt="Entrar como Mentor" en="Join as Mentor" sv="Gå med som Mentor" /></Link></li>
-                                <li><Link to="/login"><T pt="Entrar como Aprendiz" en="Join as Apprentice" sv="Gå med som Lärling" /></Link></li>
-                            </ul>
-                        </div>
-                        <div className="footer-col">
-                            <h4><T pt="Legal" en="Legal" sv="Juridiskt" /></h4>
-                            <ul className="footer-links">
-                                <li><Link to="#"><T pt="Termos de Serviço" en="Terms of Service" sv="Användarvillkor" /></Link></li>
-                                <li><Link to="#"><T pt="Política de Privacidade" en="Privacy Policy" sv="Integritetspolicy" /></Link></li>
-                                <li><Link to="#"><T pt="Centro de Ajuda" en="Help Center" sv="Hjälpcenter" /></Link></li>
-                                <li><Link to="#"><T pt="Contacto" en="Contact Us" sv="Kontakta oss" /></Link></li>
+                                <li><Link to="/login?role=MENTOR"><T pt="Entrar como Mentor" en="Join as Mentor" sv="Gå med som Mentor" /></Link></li>
+                                <li><Link to="/login?role=MENTEE"><T pt="Entrar como Aprendiz" en="Join as Apprentice" sv="Gå med som Lärling" /></Link></li>
                             </ul>
                         </div>
                     </div>

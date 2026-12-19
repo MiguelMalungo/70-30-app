@@ -92,7 +92,7 @@ const ReviewPage = () => {
             className="review-form-card"
             onClose={() => setActiveReview(null)}
             title={<><T pt="Avaliar" en="Rate" sv="Betygsätt" /> {booking.pro}</>}
-            sub={<span className="review-form-service">{booking.service[lang] ?? booking.service.en} — {booking.date}</span>}
+            sub={<span className="review-form-service">{booking.service[lang] ?? booking.service.en} · {booking.date}</span>}
           >
             <form className="form" onSubmit={handleSubmit}>
               <div className="review-star-block">

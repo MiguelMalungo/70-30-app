@@ -4,12 +4,13 @@ import {
     Search, CalendarClock, Home as HouseCheck,
     Droplets, Zap, Hammer, Paintbrush, Wrench,
     Leaf, Settings2, Plug, Gauge, Car, MoreHorizontal,
-    Star, ShieldCheck, Headphones, ChevronDown, ArrowRight,
+    Landmark, ShieldCheck, Headphones, ChevronDown, ArrowRight,
     Briefcase, BookOpen,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useLang, T } from '../../context/LanguageContext';
 import PageMeta from '../../components/ui/PageMeta';
+import Price from '../../components/ui/Price';
 import Button from '../../components/ui/Button';
 import Duo from '../../components/ui/Duo';
 import useAnalytics from '../../hooks/useAnalytics';
@@ -58,15 +59,15 @@ const Home = () => {
 
     /* ── Translated data ─── */
     const STEPS = [
-        { img: stepChoose, num: '01', Icon: Search, title: t(lang, 'Escolhe o serviço', 'Choose the service', 'Välj tjänst'), desc: t(lang, 'Seleciona o tipo de serviço — canalização, carpintaria, pintura e muito mais. Preço fixo antes de confirmar.', 'Select the type of service you need — plumbing, carpentry, painting and much more. Fixed price before you confirm.', 'Välj den typ av tjänst du behöver — VVS, snickeri, målning och mycket mer. Fast pris innan du bekräftar.') },
+        { img: stepChoose, num: '01', Icon: Search, title: t(lang, 'Escolhe o serviço', 'Choose the service', 'Välj tjänst'), desc: t(lang, 'Seleciona o tipo de serviço: canalização, carpintaria, pintura e muito mais. Preço fixo antes de confirmar.', 'Select the type of service you need: plumbing, carpentry, painting and much more. Fixed price before you confirm.', 'Välj den typ av tjänst du behöver: VVS, snickeri, målning och mycket mer. Fast pris innan du bekräftar.') },
         { img: stepSchedule, num: '02', Icon: CalendarClock, title: t(lang, 'Agenda a data', 'Schedule the date', 'Boka datum'), desc: t(lang, 'Escolhe quando é mais conveniente para ti. Disponibilidade em tempo real com confirmação instantânea.', "Choose when it's most convenient for you. Real-time availability with instant confirmation on your phone.", 'Välj när det passar dig bäst. Tillgänglighet i realtid med omedelbar bekräftelse.') },
         { img: stepReceive, num: '03', Icon: HouseCheck, title: t(lang, 'Recebe os profissionais', 'Receive the professionals', 'Ta emot proffsen'), desc: t(lang, 'Um Mentor experiente e o seu Aprendiz chegam a horas. Trabalho de qualidade, garantido pela plataforma.', 'An experienced Mentor and their Apprentice arrive on time. Quality work, guaranteed by the platform.', 'En erfaren Mentor och deras Lärling kommer i tid. Kvalitetsarbete, garanterat av plattformen.') },
     ];
 
     const PREVIEWS = [
-        { img: previewPlumbing, title: t(lang, 'Reparação de canalização', 'Plumbing repair', 'VVS-reparation'), price: '€ 49.90' },
-        { img: previewAssembly, title: t(lang, 'Montagem de móveis', 'Furniture assembly', 'Möbelmontering'), price: '€ 39.90' },
-        { img: previewElectrical, title: t(lang, 'Instalação elétrica', 'Electrical installation', 'Elinstallation'), price: '€ 59.90' },
+        { img: previewPlumbing, title: t(lang, 'Reparação de canalização', 'Plumbing repair', 'VVS-reparation'), price: 49.90 },
+        { img: previewAssembly, title: t(lang, 'Montagem de móveis', 'Furniture assembly', 'Möbelmontering'), price: 39.90 },
+        { img: previewElectrical, title: t(lang, 'Instalação elétrica', 'Electrical installation', 'Elinstallation'), price: 59.90 },
     ];
 
     const CATEGORIES = [
@@ -84,23 +85,16 @@ const Home = () => {
         { img: catOutros, Icon: MoreHorizontal, label: t(lang, 'Outros', 'Others', 'Annat') },
     ];
 
-    const REVIEWS_DATA = [
-        { initials: 'MF', name: 'Maria Fernanda', location: t(lang, 'Lisboa · Canalização', 'Lisbon · Plumbing', 'Lissabon · VVS'), text: t(lang, 'O Sr. Vítor e o seu aprendiz foram impecáveis. A torneira pingava há semanas e resolveram em menos de uma hora. Recomendo!', 'Mr Vítor and his apprentice were impeccable. The tap had been dripping for weeks and they fixed it in less than an hour. Highly recommended!', 'Hr Vítor och hans lärling var oklanderliga. Kranen hade droppat i veckor och de fixade det på mindre än en timme.') },
-        { initials: 'JR', name: 'João Rodrigues', location: t(lang, 'Porto · Carpintaria', 'Porto · Carpentry', 'Porto · Snickeri'), text: t(lang, 'Contratei para montar uma estante e acabei com reparações que nem sabia que precisava. O Manuel tem décadas de experiência.', "I hired them to assemble a bookshelf and ended up getting repairs I didn't even know I needed. Manuel has decades of experience.", 'Jag anlitade dem för att montera en bokhylla och fick reparationer jag inte visste att jag behövde.') },
-        { initials: 'AS', name: 'Ana Sousa', location: t(lang, 'Braga · Pintura', 'Braga · Painting', 'Braga · Målning'), text: t(lang, 'Pintaram a sala toda num dia. O resultado ficou excelente e o preço muito mais justo do que qualquer orçamento que recebi.', 'They painted the entire living room in one day. The result was excellent and the price was much fairer than any quote I had received.', 'De målade hela vardagsrummet på en dag. Resultatet var utmärkt och priset mycket rimligare.') },
-        { initials: 'CM', name: 'Carlos Mendes', location: t(lang, 'Setúbal · Eletricidade', 'Setúbal · Electrical', 'Setúbal · El'), text: t(lang, 'Tive um curto-circuito e precisei de ajuda urgente. Em menos de duas horas tinha um eletricista em casa. 100% profissionalismo.', 'I had a short circuit and needed urgent help. In less than two hours they had an electrician at my home. 100% professionalism.', 'Jag hade en kortslutning och behövde akut hjälp. På mindre än två timmar hade de en elektriker hemma hos mig.') },
-    ];
-
     const TRUST_ITEMS = [
         { Icon: ShieldCheck, title: t(lang, 'Verificados e acreditados', 'Verified and accredited', 'Verifierade och ackrediterade'), desc: t(lang, 'Todos os Mentores passam por verificação de antecedentes e validação de competências antes de serem aceites.', 'All Mentors undergo background checks and skills validation before being accepted on the platform.', 'Alla Mentorer genomgår bakgrundskontroller och kompetensvalidering innan de accepteras.') },
-        { Icon: Star, title: t(lang, 'Avaliações reais e verificadas', 'Real and verified reviews', 'Riktiga och verifierade omdömen'), desc: t(lang, 'Cada avaliação vem de um cliente real que usou o serviço. Transparência total, sem avaliações falsas.', 'Every review comes from a real customer who used the service. Full transparency, no fake reviews.', 'Varje omdöme kommer från en riktig kund som använde tjänsten. Full transparens.') },
+        { Icon: Landmark, title: t(lang, 'Pagas 30% menos', 'You pay 30% less', 'Du betalar 30% mindre'), desc: t(lang, 'Pagas 30% menos do que o preço de mercado. A autarquia paga os outros 30%, que são o salário do aprendiz. O mentor recebe o que pagas.', "You pay 30% less than the market price. The council pays the other 30%, which is the apprentice's wage. The mentor gets what you pay.", 'Du betalar 30% mindre än marknadspriset. Kommunen betalar de andra 30%, som är lärlingens lön. Mentorn får det du betalar.') },
         { Icon: Headphones, title: t(lang, 'Suporte humano, em tempo real', 'Human support, in real time', 'Mänskligt stöd i realtid'), desc: t(lang, 'A nossa equipa monitoriza cada serviço e está disponível para ajudar se algo correr mal. Nunca estás sozinho.', "Our team monitors every service and is available to help if something goes wrong. You're never alone.", 'Vårt team övervakar varje tjänst och finns tillgängligt om något går fel.') },
     ];
 
     const FAQS = [
         { q: t(lang, 'Como funciona o processo de marcação?', 'How does the booking process work?', 'Hur fungerar bokningsprocessen?'), a: t(lang, 'Escolhes o serviço, vês o preço fixo, selecionas data e hora, e confirmas. Um Mentor e o seu Aprendiz são atribuídos automaticamente. Recebes confirmação por notificação e SMS.', 'You choose the service, see the fixed price, select the date and time, and confirm the booking. A Mentor and their Apprentice are automatically assigned. You receive a confirmation by notification and SMS.', 'Du väljer tjänsten, ser det fasta priset, väljer datum och tid, och bekräftar. En Mentor och deras Lärling tilldelas automatiskt.') },
         { q: t(lang, 'Os profissionais são verificados?', 'Are the professionals verified?', 'Är yrkespersonerna verifierade?'), a: t(lang, 'Sim. Todos os Mentores passam por verificação de identidade, validação de competências profissionais e avaliação de antecedentes. Os Aprendizes são formados e supervisionados pelos Mentores.', 'Yes. All Mentors undergo identity verification, professional skills validation and background assessment. Apprentices are trained and supervised by Mentors on each service.', 'Ja. Alla Mentorer genomgår identitetsverifiering, professionell kompetensvalidering och bakgrundsbedömning.') },
-        { q: t(lang, 'Qual é o custo dos serviços?', 'What is the cost of services?', 'Vad kostar tjänsterna?'), a: t(lang, 'Trabalhamos com preços fixos — sabes exatamente o que vais pagar antes de confirmar. Sem surpresas. Os preços começam a partir de €29.90.', "We work with fixed prices — you know exactly what you'll pay before confirming. No surprises. Prices start from €29.90.", 'Vi arbetar med fasta priser — du vet exakt vad du betalar innan du bekräftar. Inga överraskningar. Priser från €29.90.') },
+        { q: t(lang, 'Qual é o custo dos serviços?', 'What is the cost of services?', 'Vad kostar tjänsterna?'), a: t(lang, 'Trabalhamos com preços fixos: sabes o que vais pagar antes de confirmar. Pagas 30% menos do que o preço de mercado. A autarquia paga os outros 30%, que são o salário do aprendiz. O mentor recebe o que pagas.', "We work with fixed prices: you know what you'll pay before confirming. You pay 30% less than the market price. The council pays the other 30%, which is the apprentice's wage. The mentor gets what you pay.", 'Vi arbetar med fasta priser: du vet vad du betalar innan du bekräftar. Du betalar 30% mindre än marknadspriset. Kommunen betalar de andra 30%, som är lärlingens lön. Mentorn får det du betalar.') },
         { q: t(lang, 'Posso cancelar ou reagendar?', 'Can I cancel or reschedule a service?', 'Kan jag avboka eller omboka?'), a: t(lang, 'Podes cancelar gratuitamente até 24h antes. Reagendamentos são sempre grátis. Em caso de cancelamento tardio, pode aplicar-se uma taxa nominal.', 'You can cancel for free up to 24 hours before the service. Reschedules are always free. Late cancellation may incur a nominal fee.', 'Du kan avboka gratis upp till 24 timmar innan. Ombokning är alltid gratis.') },
         { q: t(lang, 'Como me torno Mentor ou Aprendiz?', 'How do I become a Mentor or Apprentice?', 'Hur blir jag Mentor eller Lärling?'), a: t(lang, 'Clica em "Entrar como Mentor" ou "Entrar como Aprendiz" no menu superior. O processo de candidatura demora menos de 10 minutos.', 'Click "Join as Mentor" or "Join as Apprentice" in the top menu. The application process takes less than 10 minutes.', 'Klicka på "Gå med som Mentor" eller "Gå med som Lärling" i toppmenyn. Ansökningsprocessen tar mindre än 10 minuter.') },
     ];
@@ -156,7 +150,7 @@ const Home = () => {
                             />
                         </p>
                         <div className="cta hero-actions">
-                            <Button as={Link} to="/login"><T pt="Login" en="Login" sv="Logga in" /></Button>
+                            <Button as={Link} to="/login"><T pt="Entrar na conta" en="Sign in to your account" sv="Logga in på kontot" /></Button>
                         </div>
                     </div>
                     <Duo src={heroImg} className="hero-photo" eager />
@@ -235,9 +229,8 @@ const Home = () => {
                             <div className="service-preview-card" key={p.title}>
                                 <div className="service-preview-img"><img src={p.img} alt="" loading="lazy" /></div>
                                 <div className="service-preview-info">
-                                    <div className="service-preview-label"><T pt="A partir de" en="Starting from" sv="Från" /></div>
                                     <h3>{p.title}</h3>
-                                    <div className="service-preview-price">{p.price}</div>
+                                    <Price market={p.price} from className="service-preview-price" />
                                 </div>
                             </div>
                         ))}
@@ -251,7 +244,7 @@ const Home = () => {
                     <div className="section-header">
                         <p className="eyebrow section-overline"><T pt="Temos o que precisas" en="We have what you need" sv="Vi har det du behöver" /></p>
                         <h2><T pt="O que precisas hoje?" en="What do you need today?" sv="Vad behöver du idag?" /></h2>
-                        <p><T pt="200+ serviços disponíveis, realizados por profissionais verificados da tua comunidade." en="200+ services available, delivered by verified professionals from your community." sv="200+ tjänster tillgängliga, utförda av verifierade proffs från ditt samhälle." /></p>
+                        <p><T pt="Serviços realizados por profissionais verificados da tua comunidade. Pagas 30% menos do que o preço de mercado." en="Services delivered by verified professionals from your community. You pay 30% less than the market price." sv="Tjänster utförda av verifierade proffs från ditt samhälle. Du betalar 30% mindre än marknadspriset." /></p>
                     </div>
                     <ul className="categories-grid">
                         {CATEGORIES.map((c) => (
@@ -261,38 +254,6 @@ const Home = () => {
                             </li>
                         ))}
                     </ul>
-                </div>
-            </section>
-
-            {/* ━━━ REVIEWS ━━━ */}
-            <section className="reviews-section section-pad" id="reviews">
-                <div className="container">
-                    <div className="section-header">
-                        <p className="eyebrow section-overline"><T pt="Avaliações verificadas" en="Verified reviews" sv="Verifierade omdömen" /></p>
-                        <h2><T pt="Serviços entregues com confiança" en="Services delivered with trust" sv="Tjänster levererade med förtroende" /></h2>
-                        <div className="reviews-stats">
-                            <div className="reviews-score">4.8</div>
-                            <div>
-                                <div className="stars reviews-stars" role="img" aria-label="4.8/5">{[...Array(5)].map((_, i) => <Star key={i} size={20} fill="currentColor" aria-hidden="true" />)}</div>
-                                <div className="reviews-count"><T pt="de 3.847 avaliações de clientes" en="from 3,847 customer reviews" sv="från 3 847 kundomdömen" /></div>
-                            </div>
-                        </div>
-                    </div>
-                    <div className="reviews-grid">
-                        {REVIEWS_DATA.map((r) => (
-                            <figure className="review-card" key={r.initials}>
-                                <div className="stars review-stars" role="img" aria-label="5/5">{[...Array(5)].map((_, i) => <Star key={i} size={16} fill="currentColor" aria-hidden="true" />)}</div>
-                                <blockquote className="review-text">&ldquo;{r.text}&rdquo;</blockquote>
-                                <figcaption className="review-author">
-                                    <span className="avatar avatar--sm review-avatar" aria-hidden="true">{r.initials}</span>
-                                    <span className="review-author-info">
-                                        <strong>{r.name}</strong>
-                                        <span>{r.location}</span>
-                                    </span>
-                                </figcaption>
-                            </figure>
-                        ))}
-                    </div>
                 </div>
             </section>
 
@@ -310,7 +271,6 @@ const Home = () => {
                     </div>
                     <div className="cities-visual">
                         <Duo src={communityImg} alt="70.30 Community" rev className="duo--tall" />
-                        <div className="cities-badge"><strong>15+</strong><span><T pt="freguesias cobertas" en="parishes covered" sv="kommuner täckta" /></span></div>
                     </div>
                 </div>
             </section>

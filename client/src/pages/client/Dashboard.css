@@ -1,6 +1,4 @@
 /* The resident's home: a greeting, three ways in, what is coming up. */
-.dash-hero-stats { align-self: end; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.dash-stat strong { font-size: clamp(1.4rem, 1.1rem + 1vw, 1.9rem); }
 
 /* ── three ways in: the first is the one most people want ── */
 .dash-actions-section { padding-block: clamp(8px, 1.4vw, 16px) clamp(28px, 4vw, 52px); }
@@ -38,7 +36,7 @@
 .dash-booking-meta { display: inline-flex; align-items: center; gap: 6px; font-size: .9rem; font-weight: 580; margin-top: 2px; }
 .dash-booking-meta svg { color: var(--accent-ink); flex: none; }
 .dash-booking-right { display: grid; justify-items: end; gap: 6px; }
-.dash-booking-price { font-weight: 780; font-size: 1.3rem; font-stretch: 84%; letter-spacing: -.03em; line-height: 1; }
+.dash-booking-price { font-weight: 780; font-size: 1.3rem; font-stretch: 84%; letter-spacing: -.03em; line-height: 1; justify-items: end; }
 
 /* ── categories: flat icons here, the 3D tools live on the services page ── */
 .dash-categories-section { padding-bottom: var(--sec); }
@@ -60,9 +58,6 @@
   .dash-categories-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 560px) {
-  .dash-hero-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .dash-stat { padding: 10px 10px 9px; }
-  .dash-stat span { font-size: .74rem; }
   .dash-booking-card { grid-template-columns: auto minmax(0, 1fr); }
   .dash-booking-right { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid var(--line); }
   .dash-action-arrow { display: none; }

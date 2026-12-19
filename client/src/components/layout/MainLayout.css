@@ -54,13 +54,6 @@
 .nav-user-info { display: flex; align-items: center; gap: 8px; }
 .nav-role-badge { font-size: .74rem; letter-spacing: .03em; }
 
-.nav-cart-btn { position: relative; }
-.cart-badge {
-  position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 6px;
-  display: grid; place-items: center; font-size: .68rem; font-weight: 720; line-height: 1;
-  background: var(--orange); color: var(--green-deep);
-}
-.cart-badge.empty { display: none; }
 
 /* the menu button: two bars, the lower one split 70/30 */
 .nav-toggle { display: none; width: 44px; height: 44px; border-radius: var(--r); position: relative; flex: none; }
@@ -127,7 +120,7 @@ html.menu-open { overflow: hidden; }
   padding-block: clamp(40px, 6vw, 72px) 32px;
 }
 .footer .logo { color: var(--paper); justify-items: start; }
-.footer-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)); gap: 32px clamp(24px, 4vw, 56px); }
+.footer-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, 1fr)); gap: 32px clamp(24px, 4vw, 56px); }
 .footer-brand { display: grid; gap: 18px; justify-items: start; align-content: start; max-width: 30em; }
 .footer-brand p { color: var(--soft); }
 .footer-col { display: grid; gap: 8px; align-content: start; }

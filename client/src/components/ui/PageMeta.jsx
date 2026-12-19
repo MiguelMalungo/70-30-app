@@ -2,7 +2,7 @@ import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useLang } from '../../context/LanguageContext';
 
-const SITE = '70.30 — Serviços Domésticos';
+const SITE = '70.30, Serviços Domésticos';
 const DEFAULT_DESC = {
   pt: 'A plataforma que une gerações. Serviços domésticos de confiança em Portugal.',
   en: 'The platform that connects generations. Trusted home services in Portugal.',

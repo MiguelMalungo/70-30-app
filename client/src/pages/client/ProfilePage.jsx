@@ -8,18 +8,11 @@ import {
 } from 'lucide-react';
 import { reviewsAPI } from '../../services/api';
 import PageMeta from '../../components/ui/PageMeta';
+import { roleLabel as roleLabelOf, roleTag as roleTagOf } from '../../utils/roles';
 import Button from '../../components/ui/Button';
 import './ProfilePage.css';
 
 /* ── Helpers ─────────────────────────────────────────────── */
-const ROLE_LABELS = {
-  CLIENT:     { pt: 'Cliente',         en: 'Client',         sv: 'Kund' },
-  MENTEE:     { pt: 'Cliente',         en: 'Client',         sv: 'Kund' },
-  APPRENTICE: { pt: 'Aprendiz',        en: 'Apprentice',     sv: 'Lärling' },
-  MENTOR:     { pt: 'Mentor',          en: 'Mentor',         sv: 'Mentor' },
-  MASTER:     { pt: 'Mestre',          en: 'Master',         sv: 'Mästare' },
-  ADMIN:      { pt: 'Administrador',   en: 'Administrator',  sv: 'Administratör' },
-};
 
 /* ── Component ───────────────────────────────────────────── */
 const ProfilePage = () => {
@@ -56,14 +49,11 @@ const ProfilePage = () => {
   const initials = [user?.firstName?.[0], user?.lastName?.[0]]
     .filter(Boolean).join('').toUpperCase() || user?.username?.[0]?.toUpperCase() || 'U';
 
-  const fullName = [user?.firstName, user?.lastName].filter(Boolean).join(' ') || user?.username || '—';
+  const fullName = [user?.firstName, user?.lastName].filter(Boolean).join(' ') || user?.username || '';
 
-  const roleLabel = (ROLE_LABELS[user?.role] || { pt: user?.role, en: user?.role, sv: user?.role })[lang]
-    ?? (ROLE_LABELS[user?.role] || {}).en
-    ?? user?.role;
-
+  const roleLabel = roleLabelOf(user?.role, lang);
   // green for the mentor's side, orange for the apprentice's
-  const roleTag = ['MENTOR', 'MASTER'].includes(user?.role) ? 'tag--70' : user?.role === 'APPRENTICE' ? 'tag--30' : '';
+  const roleTag = roleTagOf(user?.role);
 
   /* ── Handlers ── */
   const handleChange = (e) =>
@@ -304,7 +294,7 @@ const ProfilePage = () => {
                   <Mail size={18} className="pp-info-icon" aria-hidden="true" />
                   <div className="pp-info-text">
                     <span className="pp-info-label">Email</span>
-                    <span className="pp-info-value">{user?.email || '—'}</span>
+                    <span className="pp-info-value">{user?.email || <T pt="Por indicar" en="Not set" sv="Ej angivet" />}</span>
                   </div>
                 </div>
 

@@ -4,6 +4,7 @@ import { ArrowLeft, Clock, ArrowRight } from 'lucide-react';
 import { T, useLang } from '../../context/LanguageContext';
 import { CATEGORIES, SUBCATEGORIES, getLabel } from '../../data/mockData';
 import PageMeta from '../../components/ui/PageMeta';
+import Price from '../../components/ui/Price';
 import Duo from '../../components/ui/Duo';
 import './CategoryPage.css';
 
@@ -42,8 +43,7 @@ const CategoryPage = () => {
               <p>{getLabel(cat.desc, lang)}</p>
               <ul className="cp-hero-meta">
                 <li><strong>{subs.length}</strong> <T pt="serviços" en="services" sv="tjänster" /></li>
-                <li><strong>{cat.proCount}</strong> <T pt="profissionais" en="professionals" sv="proffs" /></li>
-                <li><T pt="A partir de" en="From" sv="Från" /> <strong>€{cat.startingFrom.toFixed(2)}</strong></li>
+                <li><Price market={cat.startingFrom} from className="cp-hero-price" /></li>
               </ul>
             </div>
             <Duo src={cat.image} className="cp-hero-photo" eager />
@@ -67,8 +67,7 @@ const CategoryPage = () => {
                 <div className="cp-sub-top">
                   <h3 className="cp-sub-name">{getLabel(sub.name, lang)}</h3>
                   <p className="cp-sub-price-wrap">
-                    <span className="cp-sub-from"><T pt="A partir de" en="From" sv="Från" /></span>
-                    <span className="cp-sub-price">€{sub.price.toFixed(2)}</span>
+                    <Price market={sub.price} from stack className="cp-sub-price" />
                   </p>
                 </div>
                 <p className="cp-sub-desc">{getLabel(sub.shortDesc, lang)}</p>

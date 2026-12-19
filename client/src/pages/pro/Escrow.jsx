@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import PageMeta from '../../components/ui/PageMeta';
 import Button from '../../components/ui/Button';
+import { splitPrice, eur } from '../../utils/money';
 import useAnalytics, { AnalyticsEvents } from '../../hooks/useAnalytics';
 import { createRateLimiter, sanitizeCardNumber, sanitizeExpiry, sanitizeCVC } from '../../utils/sanitize';
 import './Escrow.css';
@@ -20,7 +21,7 @@ const STEPS = [
   { key: 'held',      icon: Lock,         pt: 'Pagamento retido',     en: 'Payment held',       sv: 'Betalning hållen' },
   { key: 'service',   icon: UserCheck,    pt: 'Serviço realizado',    en: 'Service completed',  sv: 'Tjänst utförd' },
   { key: 'released',  icon: Unlock,       pt: 'Pagamento libertado',  en: 'Payment released',   sv: 'Betalning frigiven' },
-  { key: 'paid',      icon: Banknote,     pt: 'Pro recebe',           en: 'Pro gets paid',      sv: 'Pro får betalt' },
+  { key: 'paid',      icon: Banknote,     pt: 'Mentor e aprendiz recebem', en: 'Mentor and apprentice paid', sv: 'Mentor och lärling får betalt' },
 ];
 
 const MOCK_ESCROW = {
@@ -28,9 +29,7 @@ const MOCK_ESCROW = {
   service: { pt: 'Reparação de canalização', en: 'Plumbing repair', sv: 'VVS-reparation' },
   client: 'Carlos M.',
   pro: 'Vítor Costa',
-  amount: 85.00,
-  fee: 25.50,
-  payout: 59.50,
+  market: 85.00,   // the job's market value; the resident pays 70% of it and the autarquia the other 30%
   status: 'held',
   createdAt: '2026-03-14T10:30:00',
 };
@@ -51,6 +50,7 @@ const Escrow = () => {
   const [paymentDone, setPaymentDone] = useState(false);
 
   const currentIdx = STEPS.findIndex(s => s.key === escrow.status);
+  const split = splitPrice(escrow.market);   // split.resident is what this checkout charges
 
   const advanceStep = () => {
     if (animating || currentIdx >= STEPS.length - 1) return;
@@ -75,13 +75,13 @@ const Escrow = () => {
       addToast(t('Demasiadas tentativas. Aguarda 30s.', 'Too many attempts. Wait 30s.', 'För många försök. Vänta 30s.'), 'error');
       return;
     }
-    track(AnalyticsEvents.PAYMENT_STARTED, { method: payMethod, amount: escrow.amount });
+    track(AnalyticsEvents.PAYMENT_STARTED, { method: payMethod, amount: split.resident });
     setPaymentProcessing(true);
     setTimeout(() => {
       setPaymentProcessing(false);
       setPaymentDone(true);
       setEscrow(prev => ({ ...prev, status: 'held' }));
-      track(AnalyticsEvents.PAYMENT_COMPLETED, { method: payMethod, amount: escrow.amount });
+      track(AnalyticsEvents.PAYMENT_COMPLETED, { method: payMethod, amount: split.resident });
       addToast(t('Pagamento processado com sucesso!', 'Payment processed successfully!', 'Betalning genomförd!'), 'success');
     }, 2000);
   };
@@ -201,7 +201,7 @@ const Escrow = () => {
                 </div>
               </div>
               <Button type="submit" block className="escrow-pay-btn" disabled={paymentProcessing} go={paymentProcessing ? spinner : <Lock size={18} />}>
-                {paymentProcessing ? processingLabel : <><T pt="Pagar" en="Pay" sv="Betala" /> €{escrow.amount.toFixed(2)}</>}
+                {paymentProcessing ? processingLabel : <><T pt="Pagar" en="Pay" sv="Betala" /> {eur(split.resident)}</>}
               </Button>
               <p className="escrow-secure-note">
                 <Lock size={14} aria-hidden="true" />
@@ -213,7 +213,7 @@ const Escrow = () => {
           {payMethod === 'paypal' && !paymentDone && (
             <div className="escrow-alt-pay">
               <Button block className="escrow-paypal-btn" onClick={handlePayment} disabled={paymentProcessing} go={paymentProcessing ? spinner : undefined}>
-                {paymentProcessing ? processingLabel : <><T pt="Pagar com PayPal" en="Pay with PayPal" sv="Betala med PayPal" /> — €{escrow.amount.toFixed(2)}</>}
+                {paymentProcessing ? processingLabel : <><T pt="Pagar" en="Pay" sv="Betala" /> {eur(split.resident)} <T pt="com PayPal" en="with PayPal" sv="med PayPal" /></>}
               </Button>
             </div>
           )}
@@ -221,7 +221,7 @@ const Escrow = () => {
           {payMethod === 'bank' && !paymentDone && (
             <div className="escrow-alt-pay">
               <Button block className="escrow-mbway-btn" onClick={handlePayment} disabled={paymentProcessing} go={paymentProcessing ? spinner : undefined}>
-                {paymentProcessing ? processingLabel : <><T pt="Pagar com MB Way" en="Pay with MB Way" sv="Betala med MB Way" /> — €{escrow.amount.toFixed(2)}</>}
+                {paymentProcessing ? processingLabel : <><T pt="Pagar" en="Pay" sv="Betala" /> {eur(split.resident)} <T pt="com MB Way" en="with MB Way" sv="med MB Way" /></>}
               </Button>
             </div>
           )}
@@ -257,18 +257,34 @@ const Escrow = () => {
               <span className="v escrow-detail-value">{escrow.pro}</span>
             </div>
             <div className="escrow-detail-row total">
-              <span className="k escrow-detail-label"><T pt="Valor total" en="Total amount" sv="Totalt belopp" /></span>
-              <span className="v escrow-detail-value bold">€{escrow.amount.toFixed(2)}</span>
+              <span className="k escrow-detail-label"><T pt="Preço de mercado" en="Market price" sv="Marknadspris" /></span>
+              <span className="v escrow-detail-value">{eur(split.market)}</span>
+            </div>
+            <div className="escrow-detail-row highlight">
+              <span className="k escrow-detail-label"><T pt="Pagas (70%)" en="You pay (70%)" sv="Du betalar (70%)" /></span>
+              <span className="v escrow-detail-value bold">{eur(split.resident)}</span>
             </div>
             <div className="escrow-detail-row is-30">
-              <span className="k escrow-detail-label"><span className="dot dot--30" aria-hidden="true" /><span><T pt="Taxa 70/30" en="70/30 fee" sv="70/30-avgift" /> (30%)</span></span>
-              <span className="v escrow-detail-value fee">−€{escrow.fee.toFixed(2)}</span>
+              <span className="k escrow-detail-label"><T pt="A autarquia paga (30%)" en="The council pays (30%)" sv="Kommunen betalar (30%)" /></span>
+              <span className="v escrow-detail-value">{eur(split.city)}</span>
             </div>
-            <div className="escrow-detail-row highlight is-70">
-              <span className="k escrow-detail-label"><span className="dot" aria-hidden="true" /><span><T pt="Pagamento ao Pro" en="Pro payout" sv="Utbetalning till Pro" /> (70%)</span></span>
-              <span className="v escrow-detail-value payout">€{escrow.payout.toFixed(2)}</span>
+            <div className="escrow-detail-row is-70 escrow-share">
+              <span className="k escrow-detail-label"><span className="dot" aria-hidden="true" /><span><T pt="O mentor recebe (70%)" en="The mentor gets (70%)" sv="Mentorn får (70%)" /></span></span>
+              <span className="v escrow-detail-value payout">{eur(split.mentor)}</span>
+            </div>
+            <div className="escrow-detail-row is-30">
+              <span className="k escrow-detail-label"><span className="dot dot--30" aria-hidden="true" /><span><T pt="O aprendiz recebe (30%, pago pela autarquia)" en="The apprentice gets (30%, paid by the council)" sv="Lärlingen får (30%, betalt av kommunen)" /></span></span>
+              <span className="v escrow-detail-value">{eur(split.apprentice)}</span>
             </div>
           </div>
+
+          <p className="money-note">
+            <T
+              pt="Pagas 30% menos do que o preço de mercado. A autarquia paga os outros 30%, que são o salário do aprendiz. O mentor recebe o que pagas. A plataforma não fica com nada."
+              en="You pay 30% less than the market price. The council pays the other 30%, which is the apprentice's wage. The mentor gets what you pay. The platform keeps nothing."
+              sv="Du betalar 30% mindre än marknadspriset. Kommunen betalar de andra 30%, som är lärlingens lön. Mentorn får det du betalar. Plattformen behåller ingenting."
+            />
+          </p>
 
           <div className={`escrow-status-bar status-${escrow.status}`} role="status">
             {escrow.status === 'paid' ? <CheckCircle size={18} aria-hidden="true" /> : escrow.status === 'held' ? <Lock size={18} aria-hidden="true" /> : <Clock size={18} aria-hidden="true" />}

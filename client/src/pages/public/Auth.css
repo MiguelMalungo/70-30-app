@@ -36,7 +36,6 @@
 }
 .password-toggle:hover { color: var(--green); background: var(--paper-2); }
 .password-toggle:focus-visible { outline-offset: 0; }
-.form-footer { justify-content: center; margin-top: -6px; }
 
 /* quick ways in for a demo */
 .auth-demo-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding-top: 16px; border-top: 1px solid var(--line); }
@@ -45,10 +44,6 @@
 .auth-demo-btn--apprentice { border-color: var(--orange-ink); }
 
 /* social sign-in */
-.auth-social-divider { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; color: var(--soft); font-size: .88rem; }
-.auth-social-divider::before, .auth-social-divider::after { content: ''; height: 1px; background: var(--line); }
-.auth-social-btns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.auth-social-btn { padding-inline: 8px; }
 
 @media (max-width: 1080px) {
   .auth-page--register .auth-wrap { grid-template-columns: minmax(0, 1fr); }
@@ -65,5 +60,4 @@
   .reg-role-toggle--pair .reg-role-toggle-btn { flex-basis: 0; }
   .reg-role-toggle--pair .mentor { border-radius: var(--r) 4px 4px var(--r); }
   .reg-role-toggle--pair .mentee { border-radius: 4px var(--r) var(--r) 4px; }
-  .auth-social-btns { grid-template-columns: minmax(0, 1fr); }
 }

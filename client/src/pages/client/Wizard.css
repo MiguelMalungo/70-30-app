@@ -54,7 +54,8 @@
 .wz-sub-name { font-weight: 660; font-size: 1.04rem; line-height: 1.2; }
 .wz-sub-desc { font-size: .9rem; color: var(--soft); line-height: 1.35; }
 .wz-sub-right { display: grid; justify-items: end; gap: 3px; flex: none; }
-.wz-sub-price { font-weight: 760; font-size: 1.14rem; font-stretch: 88%; letter-spacing: -.02em; white-space: nowrap; }
+.wz-sub-price { font-weight: 760; font-size: 1.14rem; font-stretch: 88%; letter-spacing: -.02em; justify-items: end; text-align: right; }
+.wz-summary-city { color: var(--orange-ink); }
 .wz-sub-dur { display: inline-flex; align-items: center; gap: 5px; font-size: .82rem; color: var(--soft); white-space: nowrap; }
 
 .wz-pro-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--seam); }
@@ -63,9 +64,6 @@
 .wz-pro-info { display: grid; gap: 2px; min-width: 0; }
 .wz-pro-name { font-weight: 660; line-height: 1.2; overflow-wrap: anywhere; }
 .wz-pro-meta { display: inline-flex; align-items: center; gap: 5px; font-size: .86rem; color: var(--soft); }
-.wz-star { color: var(--orange-ink); flex: none; }
-.wz-pro-btn.selected .wz-star { color: var(--orange); }
-.wz-pro-price { font-weight: 720; font-stretch: 90%; white-space: nowrap; }
 
 .wz-calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--seam); }
 .wz-day-btn { display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 76px; padding: 8px 2px; }

@@ -45,6 +45,8 @@
 .escrow-detail-row.total .v { font-size: 1.15rem; font-weight: 760; }
 .escrow-detail-row.highlight .k { color: var(--ink); font-weight: 640; }
 .escrow-detail-row.highlight .v { font-size: 1.35rem; font-weight: 780; font-stretch: 86%; letter-spacing: -.02em; }
+.escrow-detail-row.escrow-share { margin-top: 10px; }
+.escrow-detail-row.is-30 .v { color: var(--accent-ink, var(--orange-ink)); }
 .escrow-status-bar { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: var(--r); background: var(--white); font-weight: 620; }
 .escrow-status-bar svg { flex: none; color: var(--muted); }
 .escrow-status-bar.status-held svg, .escrow-status-bar.status-service svg { color: var(--accent-ink); }

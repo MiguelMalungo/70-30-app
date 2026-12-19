@@ -4,6 +4,7 @@ import { Search, MapPin, SlidersHorizontal, X } from 'lucide-react';
 import { T, useLang } from '../../context/LanguageContext';
 import { CATEGORIES, getLabel } from '../../data/mockData';
 import PageMeta from '../../components/ui/PageMeta';
+import Price from '../../components/ui/Price';
 import useAnalytics, { AnalyticsEvents } from '../../hooks/useAnalytics';
 import useToolStage from '../../three/useToolStage';
 import './ServicesPage.css';
@@ -65,9 +66,9 @@ const ServicesPage = () => {
               </h1>
               <p>
                 <T
-                  pt="Profissionais verificados para todos os serviços domésticos — rápido, fixo e garantido."
-                  en="Verified professionals for all home services — fast, fixed price and guaranteed."
-                  sv="Verifierade proffs för alla hemtjänster — snabbt, fast pris och garanterat."
+                  pt="Profissionais verificados para todos os serviços domésticos. Pagas 30% menos do que o preço de mercado. A autarquia paga os outros 30%."
+                  en="Verified professionals for all home services. You pay 30% less than the market price. The council pays the other 30%."
+                  sv="Verifierade proffs för alla hemtjänster. Du betalar 30% mindre än marknadspriset. Kommunen betalar de andra 30%."
                 />
               </p>
             </div>
@@ -165,13 +166,11 @@ const ServicesPage = () => {
                     <span className="area__stage" aria-hidden="true"><cat.Icon /></span>
                     <h3 className="area__name sp-cat-name">{getLabel(cat.name, lang)}</h3>
                     <p className="area__from sp-cat-price">
-                      <span className="sp-cat-price-from"><T pt="A partir de" en="From" sv="Från" /></span>{' '}
-                      <span className="sp-cat-price-val">€{cat.startingFrom.toFixed(2)}</span>
+                      <Price market={cat.startingFrom} from className="sp-cat-price-val" />
                     </p>
                     <p className="sp-cat-desc">{getLabel(cat.desc, lang)}</p>
                     <p className="sp-cat-meta">
                       <span className="sp-cat-subs">{cat.subCount} <T pt="serviços" en="services" sv="tjänster" /></span>
-                      <span className="sp-cat-pros">{cat.proCount} <T pt="profissionais" en="professionals" sv="proffs" /></span>
                       {city !== 'all' && (
                         <span className="sp-cat-location">
                           <MapPin size={12} aria-hidden="true" /> {getLabel(selectedCity.name, lang)}
@@ -192,7 +191,7 @@ const ServicesPage = () => {
         <div className="container facts__in sp-trust-inner">
           <div className="facts__item sp-trust-item">
             <strong><T pt="Preço fixo antes de confirmar" en="Fixed price before confirming" sv="Fast pris innan bekräftelse" /></strong>
-            <span><T pt="Sem surpresas ni orçamentos" en="No price surprises" sv="Inga prisöverraskningar" /></span>
+            <span><T pt="Sem surpresas nem orçamentos" en="No price surprises" sv="Inga prisöverraskningar" /></span>
           </div>
           <div className="facts__item sp-trust-item">
             <strong><T pt="Cancelamento gratuito" en="Free cancellation" sv="Gratis avbokning" /></strong>

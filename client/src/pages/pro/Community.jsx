@@ -8,12 +8,12 @@ import PageMeta from '../../components/ui/PageMeta';
 import './Community.css';
 
 const MOCK_PROS = [
-  { id: 1, name: 'Vítor Costa', initials: 'VC', role: 'MENTOR', skills: ['Canalização', 'Reparações'], location: 'Lisboa', rating: 4.9, reviews: 47, yearsExp: 18, bio: 'Canalizador com 18 anos de experiência em Lisboa.' },
-  { id: 2, name: 'Manuel Rodrigues', initials: 'MR', role: 'MENTOR', skills: ['Eletricidade', 'Instalação'], location: 'Porto', rating: 4.8, reviews: 62, yearsExp: 22, bio: 'Electricista certificado, especializado em instalações industriais.' },
-  { id: 3, name: 'João Ferreira', initials: 'JF', role: 'MENTOR', skills: ['Carpintaria', 'Montagem'], location: 'Braga', rating: 4.7, reviews: 33, yearsExp: 15, bio: 'Carpinteiro especializado em móveis à medida.' },
-  { id: 4, name: 'Ana Sousa', initials: 'AS', role: 'MENTOR', skills: ['Pintura', 'Reparações'], location: 'Lisboa', rating: 4.9, reviews: 28, yearsExp: 12, bio: 'Pintora de interiores e exteriores com acabamentos premium.' },
-  { id: 5, name: 'Luís Martins', initials: 'LM', role: 'APPRENTICE', skills: ['Montagem', 'Jardim'], location: 'Cascais', rating: 4.5, reviews: 11, yearsExp: 2, bio: 'Aprendiz motivado, especialização em montagem de móveis.' },
-  { id: 6, name: 'Rita Neves', initials: 'RN', role: 'APPRENTICE', skills: ['Limpeza', 'Manutenção'], location: 'Sintra', rating: 4.6, reviews: 8, yearsExp: 1, bio: 'Aprendiz com foco em serviços domésticos de qualidade.' },
+  { id: 1, name: 'Vítor Costa', initials: 'VC', role: 'MENTOR', skills: ['Canalização', 'Reparações'], location: 'Lisboa', yearsExp: 18, bio: 'Canalizador com 18 anos de experiência em Lisboa.' },
+  { id: 2, name: 'Manuel Rodrigues', initials: 'MR', role: 'MENTOR', skills: ['Eletricidade', 'Instalação'], location: 'Porto', yearsExp: 22, bio: 'Electricista certificado, especializado em instalações industriais.' },
+  { id: 3, name: 'João Ferreira', initials: 'JF', role: 'MENTOR', skills: ['Carpintaria', 'Montagem'], location: 'Braga', yearsExp: 15, bio: 'Carpinteiro especializado em móveis à medida.' },
+  { id: 4, name: 'Ana Sousa', initials: 'AS', role: 'MENTOR', skills: ['Pintura', 'Reparações'], location: 'Lisboa', yearsExp: 12, bio: 'Pintora de interiores e exteriores com acabamentos premium.' },
+  { id: 5, name: 'Luís Martins', initials: 'LM', role: 'APPRENTICE', skills: ['Montagem', 'Jardim'], location: 'Cascais', yearsExp: 2, bio: 'Aprendiz motivado, especialização em montagem de móveis.' },
+  { id: 6, name: 'Rita Neves', initials: 'RN', role: 'APPRENTICE', skills: ['Limpeza', 'Manutenção'], location: 'Sintra', yearsExp: 1, bio: 'Aprendiz com foco em serviços domésticos de qualidade.' },
 ];
 
 const ROLE_FILTER = [
@@ -24,7 +24,7 @@ const ROLE_FILTER = [
 
 const RoleTag = ({ role }) => (
   <span className={`tag ${role === 'MENTOR' ? 'tag--70' : 'tag--30'} community-role-tag ${role === 'MENTOR' ? 'mentor' : 'apprentice'}`}>
-    {role === 'MENTOR' ? <T pt="Mestre" en="Master" sv="Mästare" /> : <T pt="Aprendiz" en="Apprentice" sv="Lärling" />}
+    {role === 'MENTOR' ? <T pt="Mentor" en="Mentor" sv="Mentor" /> : <T pt="Aprendiz" en="Apprentice" sv="Lärling" />}
   </span>
 );
 

@@ -387,3 +387,15 @@ html.dialog-open { overflow: hidden; }
 @media (max-width: 560px) {
   .areas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* ── price: what the resident pays, with the market value struck through ── */
+.price { display: inline-flex; flex-wrap: wrap; align-items: baseline; column-gap: .4em; row-gap: 2px; }
+.price__k { font-size: .8rem; font-weight: 560; color: var(--soft); font-stretch: 100%; letter-spacing: 0; }
+.price__pay { font-weight: inherit; color: var(--ink); white-space: nowrap; }
+.price__market {
+  font-size: .82rem; font-weight: 520; color: var(--soft); font-stretch: 100%; letter-spacing: 0;
+  white-space: nowrap; text-decoration-thickness: 1px;
+}
+.price--stack { display: inline-grid; }
+.rows .is-city .v, .rows .is-city dd { color: var(--accent-ink, var(--orange-ink)); }
+.money-note { font-size: .9rem; color: var(--soft); line-height: 1.45; }

@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { T, useLang } from '../../context/LanguageContext';
 import { useNotifications } from '../../context/NotificationContext';
 import useWebSocket from '../../hooks/useWebSocket';
-import { MessageSquare, Send, Search, Circle, Clock, Image, Paperclip, Smile, CheckCheck, Wifi, WifiOff } from 'lucide-react';
+import { MessageSquare, Send, Search, Circle, Clock, CheckCheck, Wifi, WifiOff } from 'lucide-react';
 import PageMeta from '../../components/ui/PageMeta';
 import useAnalytics, { AnalyticsEvents } from '../../hooks/useAnalytics';
 import { sanitizeMessage, createRateLimiter } from '../../utils/sanitize';
@@ -236,15 +236,10 @@ const Inbox = () => {
                   <div ref={messagesEndRef} />
                 </div>
                 <div className="inbox-compose">
-                  <div className="inbox-compose-actions">
-                    <button className="inbox-compose-icon" type="button" aria-label={tr('Anexar ficheiro', 'Attach file', 'Bifoga fil')}><Paperclip size={18} aria-hidden="true" /></button>
-                    <button className="inbox-compose-icon" type="button" aria-label={tr('Imagem', 'Image', 'Bild')}><Image size={18} aria-hidden="true" /></button>
-                  </div>
                   <input className="input inbox-compose-input" type="text" value={draft} onChange={handleDraftChange}
                     onKeyDown={e => e.key === 'Enter' && handleSend()}
                     aria-label={lang === 'pt' ? 'Escrever mensagem…' : lang === 'sv' ? 'Skriv ett meddelande…' : 'Write a message…'}
                     placeholder={lang === 'pt' ? 'Escrever mensagem…' : lang === 'sv' ? 'Skriv ett meddelande…' : 'Write a message…'} />
-                  <button className="inbox-compose-icon" type="button" aria-label="Emoji"><Smile size={18} aria-hidden="true" /></button>
                   <button type="button" className="inbox-send-btn" onClick={handleSend} disabled={!draft.trim()} aria-label={tr('Enviar', 'Send', 'Skicka')}><Send size={18} aria-hidden="true" /></button>
                 </div>
               </>
