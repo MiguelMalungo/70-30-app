@@ -8,6 +8,7 @@ class BookingSerializer(serializers.ModelSerializer):
     """
     mentor_name = serializers.CharField(source='mentor.username', read_only=True)
     mentee_name = serializers.CharField(source='mentee.username', read_only=True)
+    apprentice_name = serializers.CharField(source='apprentice.username', read_only=True, default=None)
     skill_name = serializers.CharField(source='skill.name', read_only=True)
     category_name = serializers.CharField(source='skill.category.name', read_only=True, default='')
     category_slug = serializers.CharField(source='skill.category.slug', read_only=True, default='')
@@ -15,12 +16,13 @@ class BookingSerializer(serializers.ModelSerializer):
     class Meta:
         model = Booking
         fields = [
-            'id', 'mentor', 'mentor_name', 'mentee', 'mentee_name',
+            'id', 'mentor', 'mentor_name', 'mentee', 'mentee_name', 'apprentice', 'apprentice_name',
             'skill', 'skill_name', 'category_name', 'category_slug',
             'start_time', 'end_time',
             'status', 'note', 'address', 'price', 'created_at'
         ]
-        read_only_fields = ['mentee', 'status', 'created_at']
+        # No flow assigns an apprentice yet, so the API shows it but doesn't take it from the request.
+        read_only_fields = ['mentee', 'apprentice', 'status', 'created_at']
 
     def validate(self, data):
         """

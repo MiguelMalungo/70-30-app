@@ -8,7 +8,7 @@ def test_create_user(user_data):
     assert user.email == user_data['email']
     assert user.check_password(user_data['password'])
     assert user.user_type == User.UserType.MENTEE
-    assert str(user) == f"{user.username} (Mentee)"
+    assert str(user) == f"{user.username} (Resident)"   # MENTEE is the resident
 
 @pytest.mark.django_db
 def test_create_mentor(mentor_data):

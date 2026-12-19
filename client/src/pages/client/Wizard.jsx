@@ -1,14 +1,17 @@
 import React, { useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import {
-  ChevronRight, ChevronLeft, Check,
-  Calendar, Clock, MapPin, User, Star, CreditCard,
-  CheckCircle, CalendarClock, Loader, AlertCircle,
+  ChevronLeft, Check,
+  Calendar, Clock, MapPin, User,
+  CalendarClock, Loader,
 } from 'lucide-react';
 import { T, useLang } from '../../context/LanguageContext';
 import { bookingsAPI } from '../../services/api';
 import { CATEGORIES, SUBCATEGORIES, PROFESSIONALS, getLabel } from '../../data/mockData';
 import PageMeta from '../../components/ui/PageMeta';
+import Price from '../../components/ui/Price';
+import { splitPrice, eur } from '../../utils/money';
+import Button from '../../components/ui/Button';
 import useAnalytics, { AnalyticsEvents } from '../../hooks/useAnalytics';
 import { sanitizeText, sanitizeAddress } from '../../utils/sanitize';
 import './Wizard.css';
@@ -63,7 +66,6 @@ const Wizard = () => {
   const [description, setDescription] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState('');
 
   /* ── Derived ── */
   const cat = CATEGORIES.find(c => c.slug === selectedCategory);
@@ -75,6 +77,7 @@ const Wizard = () => {
   ).slice(0, 6);
 
   const steps = STEP_LABELS[lang] || STEP_LABELS.en;
+  const locale = lang === 'en' ? 'en-GB' : lang === 'sv' ? 'sv-SE' : 'pt-PT';
 
   const canAdvanceStep1 = selectedCategory && selectedSub;
   const canAdvanceStep2 = selectedDate && selectedTime;
@@ -89,7 +92,6 @@ const Wizard = () => {
 
   const handleConfirm = async () => {
     setSubmitting(true);
-    setSubmitError('');
 
     try {
       // Build start_time from selectedDate + selectedTime
@@ -135,10 +137,7 @@ const Wizard = () => {
   /* ── Format date ── */
   const formatDate = (date) => {
     if (!date) return '';
-    return date.toLocaleDateString(
-      lang === 'en' ? 'en-GB' : lang === 'sv' ? 'sv-SE' : 'pt-PT',
-      { weekday: 'short', day: 'numeric', month: 'short' }
-    );
+    return date.toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' });
   };
 
   /* ─────────────────────────────────── SUCCESS SCREEN ─── */
@@ -146,8 +145,8 @@ const Wizard = () => {
     return (
       <div className="wizard-page">
         <div className="wizard-success container">
-          <div className="ws-icon"><CheckCircle size={56} /></div>
-          <h2><T pt="Reserva confirmada!" en="Booking confirmed!" sv="Bokning bekräftad!" /></h2>
+          <div className="bar bar--top" aria-hidden="true" />
+          <h1><T pt="Reserva confirmada!" en="Booking confirmed!" sv="Bokning bekräftad!" /></h1>
           <p>
             <T
               pt="A tua reserva foi submetida com sucesso. Receberás uma confirmação por email em breve."
@@ -155,18 +154,17 @@ const Wizard = () => {
               sv="Din bokning har skickats in. Du får en e-postbekräftelse snart."
             />
           </p>
-          <div className="ws-summary">
+          <div className="panel ws-summary">
             {sub && <div className="ws-row"><strong>{getLabel(sub.name, lang)}</strong></div>}
-            {selectedPro && <div className="ws-row"><User size={14} /> {selectedPro.name}</div>}
-            {selectedDate && <div className="ws-row"><Calendar size={14} /> {formatDate(selectedDate)} – {selectedTime}</div>}
-            {address && <div className="ws-row"><MapPin size={14} /> {address}</div>}
+            {selectedPro && <div className="ws-row"><User size={16} aria-hidden="true" /> {selectedPro.name}</div>}
+            {selectedDate && <div className="ws-row"><Calendar size={16} aria-hidden="true" /> {formatDate(selectedDate)} · {selectedTime}</div>}
+            {address && <div className="ws-row"><MapPin size={16} aria-hidden="true" /> {address}</div>}
           </div>
-          <div className="ws-actions">
-            <button className="btn-primary" onClick={() => navigate('/client/escrow')}>
-              <CreditCard size={16} />
+          <div className="cta ws-actions">
+            <Button onClick={() => navigate('/client/escrow')}>
               <T pt="Pagar agora" en="Pay now" sv="Betala nu" />
-            </button>
-            <button className="btn-secondary" onClick={handleDone}>
+            </Button>
+            <button type="button" className="btn-secondary" onClick={handleDone}>
               <T pt="Ver as minhas reservas" en="View my bookings" sv="Se mina bokningar" />
             </button>
           </div>
@@ -178,90 +176,92 @@ const Wizard = () => {
   return (
     <div className="wizard-page">
       <PageMeta title={lang === 'pt' ? 'Reservar serviço' : lang === 'sv' ? 'Boka tjänst' : 'Book service'} />
-      <div className="container">
-        {/* ── Progress Bar ── */}
-        <div className="wz-progress">
+      <div className="container wz-container">
+        {/* ── Progress: four parts, the one in hand split 70/30 ── */}
+        <ol className="wz-progress">
           {steps.map((label, i) => {
             const n = i + 1;
             const isActive = n === step;
             const isDone = n < step;
             return (
-              <React.Fragment key={n}>
-                <div className={`wz-step ${isActive ? 'active' : ''} ${isDone ? 'done' : ''}`}>
-                  <div className="wz-step-circle">
-                    {isDone ? <Check size={14} /> : n}
-                  </div>
-                  <span className="wz-step-label">{label}</span>
-                </div>
-                {i < steps.length - 1 && (
-                  <div className={`wz-connector ${isDone ? 'done' : ''}`} />
-                )}
-              </React.Fragment>
+              <li
+                key={n}
+                className={`wz-step ${isActive ? 'active' : ''} ${isDone ? 'done' : ''}`}
+                aria-current={isActive ? 'step' : undefined}
+              >
+                <span className="wz-step-circle" aria-hidden="true">
+                  {isDone ? <Check size={14} /> : n}
+                </span>
+                <span className="wz-step-label">{label}</span>
+              </li>
             );
           })}
-        </div>
+        </ol>
 
         <div className="wz-body">
           {/* ════════ STEP 1 – SERVICE ════════ */}
           {step === 1 && (
-            <div className="wz-panel">
-              <h2 className="wz-panel-title">
+            <div className="panel wz-panel">
+              <h1 className="wz-panel-title">
                 <T pt="Escolhe o serviço" en="Choose the service" sv="Välj tjänst" />
-              </h2>
+              </h1>
 
               {/* Category grid */}
-              <div className="wz-section-label">
-                <T pt="Categoria" en="Category" sv="Kategori" />
-              </div>
-              <div className="wz-cat-grid">
-                {CATEGORIES.map(c => (
-                  <button
-                    key={c.slug}
-                    className={`wz-cat-btn ${selectedCategory === c.slug ? 'selected' : ''}`}
-                    onClick={() => handleCategorySelect(c.slug)}
-                  >
-                    <c.Icon size={20} />
-                    <span>{getLabel(c.name, lang)}</span>
-                  </button>
-                ))}
+              <div className="wz-group" role="group" aria-labelledby="wz-l-cat">
+                <div className="wz-section-label" id="wz-l-cat">
+                  <T pt="Categoria" en="Category" sv="Kategori" />
+                </div>
+                <div className="wz-cat-grid">
+                  {CATEGORIES.map(c => (
+                    <button
+                      key={c.slug}
+                      type="button"
+                      className={`wz-cat-btn ${selectedCategory === c.slug ? 'selected' : ''}`}
+                      aria-pressed={selectedCategory === c.slug}
+                      onClick={() => handleCategorySelect(c.slug)}
+                    >
+                      <c.Icon size={20} aria-hidden="true" />
+                      <span>{getLabel(c.name, lang)}</span>
+                    </button>
+                  ))}
+                </div>
               </div>
 
               {/* Subcategory list */}
               {selectedCategory && subs.length > 0 && (
-                <>
-                  <div className="wz-section-label" style={{ marginTop: 28 }}>
+                <div className="wz-group" role="group" aria-labelledby="wz-l-sub">
+                  <div className="wz-section-label" id="wz-l-sub">
                     <T pt="Tipo de serviço" en="Service type" sv="Typ av tjänst" />
                   </div>
                   <div className="wz-sub-list">
                     {subs.map(s => (
                       <button
                         key={s.slug}
+                        type="button"
                         className={`wz-sub-btn ${selectedSub === s.slug ? 'selected' : ''}`}
+                        aria-pressed={selectedSub === s.slug}
                         onClick={() => setSelectedSub(s.slug)}
                       >
-                        <div className="wz-sub-info">
+                        <span className="wz-sub-info">
                           <span className="wz-sub-name">{getLabel(s.name, lang)}</span>
                           <span className="wz-sub-desc">{getLabel(s.shortDesc, lang)}</span>
-                        </div>
-                        <div className="wz-sub-right">
-                          <span className="wz-sub-price">€{s.price.toFixed(2)}</span>
+                        </span>
+                        <span className="wz-sub-right">
+                          <Price market={s.price} stack className="wz-sub-price" />
                           <span className="wz-sub-dur">
-                            <Clock size={11} /> {getLabel(s.duration, lang)}
+                            <Clock size={13} aria-hidden="true" /> {getLabel(s.duration, lang)}
                           </span>
-                        </div>
-                        {selectedSub === s.slug && (
-                          <div className="wz-sub-check"><Check size={14} /></div>
-                        )}
+                        </span>
                       </button>
                     ))}
                   </div>
-                </>
+                </div>
               )}
 
               {/* Professional (optional) */}
               {selectedSub && availablePros.length > 0 && (
-                <>
-                  <div className="wz-section-label" style={{ marginTop: 28 }}>
+                <div className="wz-group" role="group" aria-labelledby="wz-l-pro">
+                  <div className="wz-section-label" id="wz-l-pro">
                     <T pt="Profissional (opcional)" en="Professional (optional)" sv="Proffs (valfritt)" />
                   </div>
                   <p className="wz-hint">
@@ -275,142 +275,148 @@ const Wizard = () => {
                     {availablePros.map(pro => (
                       <button
                         key={pro.id}
+                        type="button"
                         className={`wz-pro-btn ${selectedPro?.id === pro.id ? 'selected' : ''}`}
+                        aria-pressed={selectedPro?.id === pro.id}
                         onClick={() => setSelectedPro(selectedPro?.id === pro.id ? null : pro)}
                       >
-                        <div className="wz-pro-avatar">
+                        <span className="avatar wz-pro-avatar">
                           {pro.avatar
-                            ? <img src={pro.avatar} alt={pro.name} loading="lazy" />
+                            ? <img src={pro.avatar} alt="" loading="lazy" />
                             : <span>{pro.initials}</span>}
-                        </div>
-                        <div className="wz-pro-info">
+                        </span>
+                        <span className="wz-pro-info">
                           <span className="wz-pro-name">{pro.name}</span>
-                          <span className="wz-pro-meta">
-                            <Star size={11} fill="currentColor" className="wz-star" />
-                            {pro.rating} · {pro.location}
-                          </span>
-                        </div>
-                        <span className="wz-pro-price">€{pro.pricePerHour}/h</span>
-                        {selectedPro?.id === pro.id && (
-                          <div className="wz-pro-check"><Check size={13} /></div>
-                        )}
+                          <span className="wz-pro-meta">{pro.location}</span>
+                        </span>
                       </button>
                     ))}
                   </div>
-                </>
+                </div>
               )}
             </div>
           )}
 
           {/* ════════ STEP 2 – SCHEDULE ════════ */}
           {step === 2 && (
-            <div className="wz-panel">
-              <h2 className="wz-panel-title">
+            <div className="panel wz-panel">
+              <h1 className="wz-panel-title">
                 <T pt="Escolhe data e hora" en="Choose date and time" sv="Välj datum och tid" />
-              </h2>
+              </h1>
 
-              <div className="wz-section-label">
-                <T pt="Data" en="Date" sv="Datum" />
+              <div className="wz-group" role="group" aria-labelledby="wz-l-date">
+                <div className="wz-section-label" id="wz-l-date">
+                  <T pt="Data" en="Date" sv="Datum" />
+                </div>
+                <div className="wz-calendar-grid">
+                  {DAYS.map((day, i) => {
+                    const isSelected =
+                      selectedDate && day.toDateString() === selectedDate.toDateString();
+                    const isWeekend = day.getDay() === 0 || day.getDay() === 6;
+                    return (
+                      <button
+                        key={i}
+                        type="button"
+                        className={`wz-day-btn ${isSelected ? 'selected' : ''} ${isWeekend ? 'weekend' : ''}`}
+                        aria-pressed={!!isSelected}
+                        onClick={() => setSelectedDate(day)}
+                      >
+                        <span className="wz-day-name">
+                          {day.toLocaleDateString(locale, { weekday: 'short' })}
+                        </span>
+                        <span className="wz-day-num">{day.getDate()}</span>
+                        <span className="wz-day-month">
+                          {day.toLocaleDateString(locale, { month: 'short' })}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-              <div className="wz-calendar-grid">
-                {DAYS.map((day, i) => {
-                  const isSelected =
-                    selectedDate && day.toDateString() === selectedDate.toDateString();
-                  const isWeekend = day.getDay() === 0 || day.getDay() === 6;
-                  return (
+
+              <div className="wz-group" role="group" aria-labelledby="wz-l-time">
+                <div className="wz-section-label" id="wz-l-time">
+                  <T pt="Horário" en="Time slot" sv="Tid" />
+                </div>
+                <div className="wz-time-grid">
+                  {TIME_SLOTS.map(t => (
                     <button
-                      key={i}
-                      className={`wz-day-btn ${isSelected ? 'selected' : ''} ${isWeekend ? 'weekend' : ''}`}
-                      onClick={() => setSelectedDate(day)}
+                      key={t}
+                      type="button"
+                      className={`wz-time-btn ${selectedTime === t ? 'selected' : ''}`}
+                      aria-pressed={selectedTime === t}
+                      onClick={() => setSelectedTime(t)}
                     >
-                      <span className="wz-day-name">
-                        {day.toLocaleDateString(
-                          lang === 'en' ? 'en-GB' : lang === 'sv' ? 'sv-SE' : 'pt-PT',
-                          { weekday: 'short' }
-                        )}
-                      </span>
-                      <span className="wz-day-num">{day.getDate()}</span>
-                      <span className="wz-day-month">
-                        {day.toLocaleDateString(
-                          lang === 'en' ? 'en-GB' : lang === 'sv' ? 'sv-SE' : 'pt-PT',
-                          { month: 'short' }
-                        )}
-                      </span>
+                      {t}
                     </button>
-                  );
-                })}
-              </div>
-
-              <div className="wz-section-label" style={{ marginTop: 28 }}>
-                <T pt="Horário" en="Time slot" sv="Tid" />
-              </div>
-              <div className="wz-time-grid">
-                {TIME_SLOTS.map(t => (
-                  <button
-                    key={t}
-                    className={`wz-time-btn ${selectedTime === t ? 'selected' : ''}`}
-                    onClick={() => setSelectedTime(t)}
-                  >
-                    {t}
-                  </button>
-                ))}
+                  ))}
+                </div>
               </div>
             </div>
           )}
 
           {/* ════════ STEP 3 – DETAILS ════════ */}
           {step === 3 && (
-            <div className="wz-panel">
-              <h2 className="wz-panel-title">
+            <div className="panel wz-panel">
+              <h1 className="wz-panel-title">
                 <T pt="Detalhes do serviço" en="Service details" sv="Tjänstdetaljer" />
-              </h2>
+              </h1>
 
-              <label className="wz-label">
-                <MapPin size={15} />
-                <T pt="Morada / Localização" en="Address / Location" sv="Adress / Plats" />
-              </label>
-              <input
-                className="wz-input"
-                type="text"
-                placeholder={lang === 'sv' ? 'Rua dos Exemplos, 12, Lisboa' : lang === 'en' ? 'Rua dos Exemplos, 12, Lisbon' : 'Rua dos Exemplos, 12, Lisboa'}
-                value={address}
-                onChange={e => setAddress(sanitizeAddress(e.target.value))}
-              />
-
-              <label className="wz-label" style={{ marginTop: 24 }}>
-                <T pt="Descrição do problema (opcional)" en="Problem description (optional)" sv="Problembeskrivning (valfritt)" />
-              </label>
-              <textarea
-                className="wz-textarea"
-                rows={5}
-                placeholder={
-                  lang === 'en'
-                    ? 'Describe the issue in detail so the professional can come prepared...'
-                    : lang === 'sv'
-                    ? 'Beskriv problemet i detalj så att proffset kan komma förberett...'
-                    : 'Descreve o problema em detalhe para que o profissional possa vir preparado...'
-                }
-                value={description}
-                onChange={e => setDescription(sanitizeText(e.target.value, 2000))}
-              />
-
-              <div className="wz-info-box">
-                <CalendarClock size={16} />
-                <T
-                  pt="O profissional será notificado assim que confirmes a reserva."
-                  en="The professional will be notified as soon as you confirm the booking."
-                  sv="Proffset kommer att meddelas så snart du bekräftar bokningen."
+              <div className="wz-group">
+                <label className="wz-label" htmlFor="wz-address">
+                  <MapPin size={16} aria-hidden="true" />
+                  <T pt="Morada / Localização" en="Address / Location" sv="Adress / Plats" />
+                </label>
+                <input
+                  id="wz-address"
+                  className="input wz-input"
+                  type="text"
+                  autoComplete="street-address"
+                  placeholder={lang === 'sv' ? 'Rua dos Exemplos, 12, Lisboa' : lang === 'en' ? 'Rua dos Exemplos, 12, Lisbon' : 'Rua dos Exemplos, 12, Lisboa'}
+                  value={address}
+                  onChange={e => setAddress(sanitizeAddress(e.target.value))}
                 />
+              </div>
+
+              <div className="wz-group">
+                <label className="wz-label" htmlFor="wz-description">
+                  <T pt="Descrição do problema (opcional)" en="Problem description (optional)" sv="Problembeskrivning (valfritt)" />
+                </label>
+                <textarea
+                  id="wz-description"
+                  className="input wz-textarea"
+                  rows={5}
+                  placeholder={
+                    lang === 'en'
+                      ? 'Describe the issue in detail so the professional can come prepared...'
+                      : lang === 'sv'
+                      ? 'Beskriv problemet i detalj så att proffset kan komma förberett...'
+                      : 'Descreve o problema em detalhe para que o profissional possa vir preparado...'
+                  }
+                  value={description}
+                  onChange={e => setDescription(sanitizeText(e.target.value, 2000))}
+                />
+              </div>
+
+              <div className="note-box wz-info-box">
+                <CalendarClock size={18} aria-hidden="true" />
+                <span>
+                  <T
+                    pt="O profissional será notificado assim que confirmes a reserva."
+                    en="The professional will be notified as soon as you confirm the booking."
+                    sv="Proffset kommer att meddelas så snart du bekräftar bokningen."
+                  />
+                </span>
               </div>
             </div>
           )}
 
           {/* ════════ STEP 4 – CONFIRM ════════ */}
           {step === 4 && (
-            <div className="wz-panel">
-              <h2 className="wz-panel-title">
+            <div className="panel wz-panel">
+              <h1 className="wz-panel-title">
                 <T pt="Confirma a reserva" en="Confirm booking" sv="Bekräfta bokning" />
-              </h2>
+              </h1>
 
               <div className="wz-summary-card">
                 {/* Service */}
@@ -419,7 +425,7 @@ const Wizard = () => {
                     <T pt="Serviço" en="Service" sv="Tjänst" />
                   </span>
                   <span className="wz-summary-value">
-                    {sub ? getLabel(sub.name, lang) : '—'}
+                    {sub ? getLabel(sub.name, lang) : <T pt="Por indicar" en="Not set" sv="Ej angivet" />}
                     {cat && <span className="wz-summary-cat"> · {getLabel(cat.name, lang)}</span>}
                   </span>
                 </div>
@@ -443,7 +449,7 @@ const Wizard = () => {
                     <T pt="Data e hora" en="Date & time" sv="Datum och tid" />
                   </span>
                   <span className="wz-summary-value">
-                    {selectedDate ? formatDate(selectedDate) : '—'} {selectedTime && `– ${selectedTime}`}
+                    {selectedDate ? formatDate(selectedDate) : <T pt="Por indicar" en="Not set" sv="Ej angivet" />}{selectedTime && ` · ${selectedTime}`}
                   </span>
                 </div>
 
@@ -452,16 +458,32 @@ const Wizard = () => {
                   <span className="wz-summary-label">
                     <T pt="Morada" en="Address" sv="Adress" />
                   </span>
-                  <span className="wz-summary-value">{address || '—'}</span>
+                  <span className="wz-summary-value">{address || <T pt="Por indicar" en="Not set" sv="Ej angivet" />}</span>
                 </div>
 
-                {/* Price */}
+                {/* Price: the market value, the council's 30%, and the 70% the resident pays */}
+                {sub && (
+                  <>
+                    <div className="wz-summary-row">
+                      <span className="wz-summary-label">
+                        <T pt="Preço de mercado" en="Market price" sv="Marknadspris" />
+                      </span>
+                      <span className="wz-summary-value"><del>{eur(sub.price)}</del></span>
+                    </div>
+                    <div className="wz-summary-row">
+                      <span className="wz-summary-label">
+                        <T pt="A autarquia paga (30%)" en="The council pays (30%)" sv="Kommunen betalar (30%)" />
+                      </span>
+                      <span className="wz-summary-value wz-summary-city">{eur(splitPrice(sub.price).city)}</span>
+                    </div>
+                  </>
+                )}
                 <div className="wz-summary-row wz-summary-price-row">
                   <span className="wz-summary-label">
-                    <T pt="Preço estimado" en="Estimated price" sv="Uppskattat pris" />
+                    <T pt="Pagas (70%)" en="You pay (70%)" sv="Du betalar (70%)" />
                   </span>
                   <span className="wz-summary-price">
-                    {sub ? `€${sub.price.toFixed(2)}` : '—'}
+                    {sub ? eur(splitPrice(sub.price).resident) : <T pt="Por indicar" en="Not set" sv="Ej angivet" />}
                     <span className="wz-summary-note">
                       <T pt=" (fixo)" en=" (fixed)" sv=" (fast)" />
                     </span>
@@ -469,13 +491,15 @@ const Wizard = () => {
                 </div>
               </div>
 
-              <div className="wz-guarantee-strip">
-                <Check size={15} />
-                <T
-                  pt="Preço fixo garantido · Cancelamento gratuito até 24h antes · Profissional verificado"
-                  en="Fixed price guaranteed · Free cancellation up to 24h before · Verified professional"
-                  sv="Fast pris garanterat · Gratis avbokning upp till 24h innan · Verifierat proffs"
-                />
+              <div className="note-box wz-guarantee-strip">
+                <Check size={18} aria-hidden="true" />
+                <span>
+                  <T
+                    pt="Preço fixo garantido · Cancelamento gratuito até 24h antes · Profissional verificado"
+                    en="Fixed price guaranteed · Free cancellation up to 24h before · Verified professional"
+                    sv="Fast pris garanterat · Gratis avbokning upp till 24h innan · Verifierat proffs"
+                  />
+                </span>
               </div>
             </div>
           )}
@@ -483,20 +507,20 @@ const Wizard = () => {
           {/* ── Navigation buttons ── */}
           <div className="wz-nav">
             {step > 1 ? (
-              <button className="wz-btn-back" onClick={() => setStep(s => s - 1)}>
-                <ChevronLeft size={16} />
+              <button type="button" className="btn-ghost wz-btn-back" onClick={() => setStep(s => s - 1)}>
+                <ChevronLeft size={18} aria-hidden="true" />
                 <T pt="Anterior" en="Back" sv="Tillbaka" />
               </button>
             ) : (
-              <button className="wz-btn-back" onClick={() => navigate(-1)}>
-                <ChevronLeft size={16} />
+              <button type="button" className="btn-ghost wz-btn-back" onClick={() => navigate(-1)}>
+                <ChevronLeft size={18} aria-hidden="true" />
                 <T pt="Cancelar" en="Cancel" sv="Avbryt" />
               </button>
             )}
 
             {step < 4 ? (
-              <button
-                className="wz-btn-next"
+              <Button
+                className="btn--inline wz-btn-next"
                 disabled={
                   (step === 1 && !canAdvanceStep1) ||
                   (step === 2 && !canAdvanceStep2) ||
@@ -505,15 +529,16 @@ const Wizard = () => {
                 onClick={() => setStep(s => s + 1)}
               >
                 <T pt="Seguinte" en="Next" sv="Nästa" />
-                <ChevronRight size={16} />
-              </button>
+              </Button>
             ) : (
-              <button className="wz-btn-confirm" onClick={handleConfirm} disabled={submitting}>
-                {submitting
-                  ? <Loader size={18} className="spin" />
-                  : <CalendarClock size={18} />}
+              <Button
+                className="btn--inline wz-btn-confirm"
+                onClick={handleConfirm}
+                disabled={submitting}
+                go={submitting ? <Loader size={20} className="spin" /> : undefined}
+              >
                 <T pt="Confirmar reserva" en="Confirm booking" sv="Bekräfta bokning" />
-              </button>
+              </Button>
             )}
           </div>
         </div>

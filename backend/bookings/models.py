@@ -21,6 +21,16 @@ class Booking(TimeStampedModel):
 
     mentor = models.ForeignKey(User, related_name='mentor_bookings', on_delete=models.CASCADE)
     mentee = models.ForeignKey(User, related_name='mentee_bookings', on_delete=models.CASCADE)
+    # The apprentice who works the job beside the mentor. Optional: older bookings have none.
+    apprentice = models.ForeignKey(
+        User,
+        related_name='apprentice_bookings',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        limit_choices_to={'user_type': 'APPRENTICE'},
+        verbose_name=_("Apprentice"),
+    )
     skill = models.ForeignKey(Skill, related_name='bookings', on_delete=models.SET_NULL, null=True)
     
     start_time = models.DateTimeField(_("Start Time"))

@@ -1,12 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { T, useLang } from '../../context/LanguageContext';
 import {
-  Users, Flag, Shield, BarChart3, Tag, Ban,
-  CheckCircle, XCircle, Loader, AlertTriangle, Eye,
-  TrendingUp, Search, ChevronDown, ChevronUp,
+  Users, Flag, Tag, Ban,
+  CheckCircle, Loader, AlertTriangle,
+  Search, ChevronDown, ChevronUp,
 } from 'lucide-react';
 import api from '../../services/api';
 import PageMeta from '../../components/ui/PageMeta';
+import { roleLabel } from '../../utils/roles';
 import './Dashboard.css';
 
 /* ── Mock data ── */
@@ -27,12 +28,6 @@ const MOCK_CATEGORIES = [
   { id: 6, slug: 'jardim', name: 'Jardim', active: false, proCount: 8 },
 ];
 
-const STATS = [
-  { icon: Users, label: { pt: 'Total utilizadores', en: 'Total users', sv: 'Totalt användare' }, value: '163' },
-  { icon: BarChart3, label: { pt: 'Reservas este mês', en: 'Bookings this month', sv: 'Bokningar denna månad' }, value: '412' },
-  { icon: TrendingUp, label: { pt: 'Receita (mês)', en: 'Revenue (month)', sv: 'Intäkter (månad)' }, value: '€18.4k' },
-  { icon: Flag, label: { pt: 'Sinalizados', en: 'Flagged', sv: 'Flaggade' }, value: '2' },
-];
 
 const AdminDashboard = () => {
   const { lang } = useLang();
@@ -73,41 +68,47 @@ const AdminDashboard = () => {
   };
 
   const getRoleColor = (role) => ({
-    MENTOR: 'admin-role-mentor', APPRENTICE: 'admin-role-apprentice',
+    MENTOR: 'admin-role-mentor tag--70', APPRENTICE: 'admin-role-apprentice tag--30',
     MENTEE: 'admin-role-mentee', ADMIN: 'admin-role-admin',
   }[role] || 'admin-role-mentee');
+  const tr = (pt, en, sv) => (lang === 'pt' ? pt : lang === 'sv' ? sv : en);
 
   return (
     <div className="admin-dashboard">
       <PageMeta title="Admin" />
       {/* Header */}
-      <div className="admin-hero">
-        <div className="container admin-hero-inner">
-          <div className="admin-hero-text">
-            <p className="admin-overline"><T pt="Administração" en="Administration" sv="Administration" /></p>
+      <header className="page-head band admin-hero">
+        <div className="container page-head__in admin-hero-inner">
+          <div className="page-head__text admin-hero-text">
+            <div className="bar bar--top" aria-hidden="true" />
+            <p className="eyebrow admin-overline"><T pt="Administração" en="Administration" sv="Administration" /></p>
             <h1><T pt="Painel de controlo" en="Control panel" sv="Kontrollpanel" /></h1>
             <p><T pt="Gere utilizadores, categorias e monitoriza a plataforma." en="Manage users, categories and monitor the platform." sv="Hantera användare, kategorier och övervaka plattformen." /></p>
           </div>
-          <div className="admin-hero-stats">
-            {STATS.map((s, i) => (
-              <div key={i} className="admin-stat">
-                <s.icon size={18} />
+          <div className="stats admin-hero-stats">
+            {[
+              // counted from the list below; bookings and revenue stay hidden until the API reports them
+              { icon: Users, label: { pt: 'Utilizadores na lista', en: 'Users listed', sv: 'Användare i listan' }, value: users.length },
+              { icon: Flag, label: { pt: 'Sinalizados', en: 'Flagged', sv: 'Flaggade' }, value: users.filter(u => u.flagged).length },
+            ].map((s, i) => (
+              <div key={i} className="stat admin-stat">
+                <s.icon size={18} aria-hidden="true" />
                 <strong>{s.value}</strong>
                 <span>{s.label[lang] || s.label.en}</span>
               </div>
             ))}
           </div>
         </div>
-      </div>
+      </header>
 
       {/* Tabs */}
       <div className="admin-tabs-bar">
-        <div className="container admin-tabs-inner">
-          <button className={`admin-tab ${tab === 'users' ? 'active' : ''}`} onClick={() => setTab('users')}>
-            <Users size={15} /><T pt="Utilizadores" en="Users" sv="Användare" />
+        <div className="container chips admin-tabs-inner" role="group" aria-label={tr('Secções', 'Sections', 'Avsnitt')}>
+          <button type="button" aria-pressed={tab === 'users'} className={`chip admin-tab ${tab === 'users' ? 'active' : ''}`} onClick={() => setTab('users')}>
+            <Users size={16} aria-hidden="true" /><T pt="Utilizadores" en="Users" sv="Användare" />
           </button>
-          <button className={`admin-tab ${tab === 'categories' ? 'active' : ''}`} onClick={() => setTab('categories')}>
-            <Tag size={15} /><T pt="Categorias" en="Categories" sv="Kategorier" />
+          <button type="button" aria-pressed={tab === 'categories'} className={`chip admin-tab ${tab === 'categories' ? 'active' : ''}`} onClick={() => setTab('categories')}>
+            <Tag size={16} aria-hidden="true" /><T pt="Categorias" en="Categories" sv="Kategorier" />
           </button>
         </div>
       </div>
@@ -116,88 +117,97 @@ const AdminDashboard = () => {
       <div className="container admin-content">
         {/* ── Users Tab ── */}
         {tab === 'users' && (
-          <div className="admin-section">
+          <section className="admin-section" aria-labelledby="admin-users-title">
             <div className="admin-section-header">
-              <h2><T pt="Gestão de utilizadores" en="User management" sv="Användarhantering" /></h2>
-              <div className="admin-search-wrap">
-                <Search size={14} />
+              <h2 id="admin-users-title"><T pt="Gestão de utilizadores" en="User management" sv="Användarhantering" /></h2>
+              <label className="input-wrap admin-search-wrap">
+                <Search size={16} aria-hidden="true" />
                 <input
-                  className="admin-search"
-                  type="text"
+                  className="input admin-search"
+                  type="search"
                   value={search}
                   onChange={e => setSearch(e.target.value)}
+                  aria-label={lang === 'pt' ? 'Pesquisar utilizadores…' : 'Search users…'}
                   placeholder={lang === 'pt' ? 'Pesquisar utilizadores…' : 'Search users…'}
                 />
-              </div>
+              </label>
             </div>
-            <div className="admin-table">
+            <ul className="admin-table">
               {filteredUsers.map(u => (
-                <div key={u.id} className={`admin-user-row ${u.flagged ? 'flagged' : ''} ${u.status === 'banned' ? 'banned' : ''}`}>
-                  <div className="admin-user-main" onClick={() => setExpandedUser(expandedUser === u.id ? null : u.id)}>
-                    <div className="admin-user-avatar">{u.name.split(' ').map(w => w[0]).join('').slice(0, 2)}</div>
-                    <div className="admin-user-info">
+                <li key={u.id} className={`admin-user-row ${u.flagged ? 'flagged' : ''} ${u.status === 'banned' ? 'banned' : ''}`}>
+                  <button
+                    type="button"
+                    className="admin-user-main"
+                    aria-expanded={expandedUser === u.id}
+                    aria-controls={`admin-user-${u.id}`}
+                    onClick={() => setExpandedUser(expandedUser === u.id ? null : u.id)}
+                  >
+                    <span className={`avatar avatar--sm ${u.role === 'APPRENTICE' ? 'avatar--30' : ''} admin-user-avatar`} aria-hidden="true">{u.name.split(' ').map(w => w[0]).join('').slice(0, 2)}</span>
+                    <span className="admin-user-info">
                       <span className="admin-user-name">{u.name}</span>
                       <span className="admin-user-email">{u.email}</span>
-                    </div>
-                    <span className={`admin-role-badge ${getRoleColor(u.role)}`}>{u.role}</span>
-                    {u.flagged && <span className="admin-flag-icon"><AlertTriangle size={14} /></span>}
-                    {u.status === 'banned' && <span className="admin-ban-icon"><Ban size={14} /></span>}
-                    {expandedUser === u.id ? <ChevronUp size={16} className="admin-chevron" /> : <ChevronDown size={16} className="admin-chevron" />}
-                  </div>
+                    </span>
+                    <span className={`tag admin-role-badge ${getRoleColor(u.role)}`}>{roleLabel(u.role, lang)}</span>
+                    {u.flagged && <span className="admin-flag-icon" role="img" aria-label={tr('Sinalizado', 'Flagged', 'Flaggad')}><AlertTriangle size={16} aria-hidden="true" /></span>}
+                    {u.status === 'banned' && <span className="admin-ban-icon" role="img" aria-label={tr('Banido', 'Banned', 'Bannad')}><Ban size={16} aria-hidden="true" /></span>}
+                    {expandedUser === u.id ? <ChevronUp size={18} className="admin-chevron" aria-hidden="true" /> : <ChevronDown size={18} className="admin-chevron" aria-hidden="true" />}
+                  </button>
                   {expandedUser === u.id && (
-                    <div className="admin-user-expanded">
+                    <div className="admin-user-expanded" id={`admin-user-${u.id}`}>
                       <div className="admin-user-detail"><strong><T pt="Utilizador" en="Username" sv="Användarnamn" />:</strong> {u.username}</div>
                       <div className="admin-user-detail"><strong><T pt="Entrou em" en="Joined" sv="Gick med" />:</strong> {u.joined}</div>
                       <div className="admin-user-actions">
                         <button
-                          className={`admin-action-btn ${u.flagged ? 'unflag' : 'flag'}`}
+                          type="button"
+                          className={`btn-ghost btn-sm admin-action-btn ${u.flagged ? 'unflag' : 'flag'}`}
                           onClick={() => toggleFlag(u.id)}
                           disabled={!!actionLoading}
                         >
-                          {actionLoading === `flag-${u.id}` ? <Loader size={13} className="spin" /> : <Flag size={13} />}
+                          {actionLoading === `flag-${u.id}` ? <Loader size={16} className="spin" aria-hidden="true" /> : <Flag size={16} aria-hidden="true" />}
                           {u.flagged ? <T pt="Remover sinalização" en="Remove flag" sv="Ta bort flagga" /> : <T pt="Sinalizar" en="Flag user" sv="Flagga" />}
                         </button>
                         <button
-                          className={`admin-action-btn ${u.status === 'banned' ? 'unban' : 'ban'}`}
+                          type="button"
+                          className={`${u.status === 'banned' ? 'btn-ghost' : 'btn-danger'} btn-sm admin-action-btn ${u.status === 'banned' ? 'unban' : 'ban'}`}
                           onClick={() => toggleBan(u.id)}
                           disabled={!!actionLoading}
                         >
-                          {actionLoading === `ban-${u.id}` ? <Loader size={13} className="spin" /> : u.status === 'banned' ? <CheckCircle size={13} /> : <Ban size={13} />}
+                          {actionLoading === `ban-${u.id}` ? <Loader size={16} className="spin" aria-hidden="true" /> : u.status === 'banned' ? <CheckCircle size={16} aria-hidden="true" /> : <Ban size={16} aria-hidden="true" />}
                           {u.status === 'banned' ? <T pt="Desbanir" en="Unban" sv="Avbanna" /> : <T pt="Banir" en="Ban user" sv="Banna" />}
                         </button>
                       </div>
                     </div>
                   )}
-                </div>
+                </li>
               ))}
-            </div>
-          </div>
+            </ul>
+          </section>
         )}
 
         {/* ── Categories Tab ── */}
         {tab === 'categories' && (
-          <div className="admin-section">
+          <section className="admin-section" aria-labelledby="admin-cats-title">
             <div className="admin-section-header">
-              <h2><T pt="Gestão de categorias" en="Category management" sv="Kategorihantering" /></h2>
+              <h2 id="admin-cats-title"><T pt="Gestão de categorias" en="Category management" sv="Kategorihantering" /></h2>
             </div>
-            <div className="admin-cat-grid">
+            <ul className="admin-cat-grid">
               {categories.map(cat => (
-                <div key={cat.id} className={`admin-cat-card ${cat.active ? '' : 'inactive'}`}>
+                <li key={cat.id} className={`admin-cat-card ${cat.active ? '' : 'inactive'}`}>
                   <div className="admin-cat-info">
-                    <Tag size={16} className="admin-cat-icon" />
+                    <Tag size={18} className="admin-cat-icon" aria-hidden="true" />
                     <div>
                       <p className="admin-cat-name">{cat.name}</p>
                       <p className="admin-cat-slug">/{cat.slug} · {cat.proCount} <T pt="profissionais" en="professionals" sv="proffs" /></p>
                     </div>
                   </div>
-                  <label className="admin-toggle">
-                    <input type="checkbox" checked={cat.active} onChange={() => toggleCategory(cat.id)} />
-                    <span className="admin-toggle-slider" />
-                  </label>
-                </div>
+                  <span className="switch admin-toggle">
+                    <input type="checkbox" checked={cat.active} onChange={() => toggleCategory(cat.id)} aria-label={cat.name} />
+                    <span className="switch__track admin-toggle-slider" aria-hidden="true" />
+                  </span>
+                </li>
               ))}
-            </div>
-          </div>
+            </ul>
+          </section>
         )}
       </div>
     </div>

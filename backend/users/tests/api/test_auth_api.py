@@ -26,6 +26,17 @@ class TestAuthAPI:
         assert User.objects.count() == 1
         assert User.objects.get().username == 'newuser'
 
+    def test_register_apprentice(self):
+        data = {
+            'username': 'apprentice',
+            'email': 'apprentice@example.com',
+            'password': 'password123',
+            'user_type': User.UserType.APPRENTICE,
+        }
+        response = self.client.post(self.register_url, data)
+        assert response.status_code == status.HTTP_201_CREATED
+        assert User.objects.get(username='apprentice').user_type == 'APPRENTICE'
+
     def test_login_user(self):
         # Create user first
         user = User.objects.create_user(username='loginuser', email='login@example.com', password='password123')

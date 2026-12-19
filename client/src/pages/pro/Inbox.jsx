@@ -3,8 +3,7 @@ import { motion } from 'framer-motion';
 import { T, useLang } from '../../context/LanguageContext';
 import { useNotifications } from '../../context/NotificationContext';
 import useWebSocket from '../../hooks/useWebSocket';
-import { MessageSquare, Send, Search, Circle, Clock, Image, Paperclip, Smile, CheckCheck, Wifi, WifiOff } from 'lucide-react';
-import imgPayment from '../../assets/images/payment.webp';
+import { MessageSquare, Send, Search, Circle, Clock, CheckCheck, Wifi, WifiOff } from 'lucide-react';
 import PageMeta from '../../components/ui/PageMeta';
 import useAnalytics, { AnalyticsEvents } from '../../hooks/useAnalytics';
 import { sanitizeMessage, createRateLimiter } from '../../utils/sanitize';
@@ -80,7 +79,8 @@ const Inbox = () => {
   });
 
   const scrollToBottom = () => messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  useEffect(scrollToBottom, [messages, activeThread, typing]);
+  // Called inside a block: scrollIntoView returns a promise in current Chrome, and an effect may only return a cleanup.
+  useEffect(() => { scrollToBottom(); }, [messages, activeThread, typing]);
 
   const filteredThreads = threads.filter(t =>
     !search || t.name.toLowerCase().includes(search.toLowerCase())
@@ -140,72 +140,80 @@ const Inbox = () => {
   const currentThread = threads.find(t => t.id === activeThread);
   const currentMessages = messages[activeThread] || [];
 
+  const tr = (pt, en, sv) => (lang === 'pt' ? pt : lang === 'sv' ? sv : en);
+  const unreadTotal = threads.reduce((s, t) => s + t.unread, 0);
+
   return (
     <div className="inbox-page">
       <PageMeta title={lang === 'pt' ? 'Mensagens' : lang === 'sv' ? 'Meddelanden' : 'Messages'} />
-      <div className="inbox-header" style={{ backgroundImage: `linear-gradient(135deg, rgba(25,55,48,0.88) 0%, rgba(13,43,34,0.75) 60%, rgba(25,55,48,0.88) 100%), url(${imgPayment})`, backgroundSize: 'cover', backgroundPosition: 'top' }}>
+      <header className="page-head inbox-header">
         <div className="container inbox-header-inner">
-          <MessageSquare size={22} />
-          <h1><T pt="Mensagens" en="Messages" sv="Meddelanden" /></h1>
-          {threads.reduce((s, t) => s + t.unread, 0) > 0 && (
-            <span className="inbox-unread-badge">{threads.reduce((s, t) => s + t.unread, 0)}</span>
-          )}
-          <span className={`inbox-ws-status ${connected ? 'online' : ''}`} title={connected ? 'Live' : 'Offline mode'}>
-            {connected ? <Wifi size={14} /> : <WifiOff size={14} />}
-          </span>
+          <div className="bar bar--top" aria-hidden="true" />
+          <div className="inbox-header-row">
+            <h1><T pt="Mensagens" en="Messages" sv="Meddelanden" /></h1>
+            {unreadTotal > 0 && (
+              <span className="chip__n inbox-unread-badge">{unreadTotal}</span>
+            )}
+            <span className={`pill ${connected ? 'pill--on' : ''} inbox-ws-status ${connected ? 'online' : ''}`} title={connected ? 'Live' : 'Offline mode'}>
+              {connected ? <Wifi size={14} aria-hidden="true" /> : <WifiOff size={14} aria-hidden="true" />}
+              {connected ? 'Live' : 'Offline'}
+            </span>
+          </div>
         </div>
-      </div>
+      </header>
 
       <div className="container inbox-container">
         <div className="inbox-layout">
-          <aside className="inbox-sidebar">
-            <div className="inbox-search-wrap">
-              <Search size={14} />
-              <input className="inbox-search" type="text" value={search} onChange={e => setSearch(e.target.value)}
+          <aside className="inbox-sidebar" aria-label={tr('Conversas', 'Conversations', 'Samtal')}>
+            <label className="input-wrap inbox-search-wrap">
+              <Search size={16} aria-hidden="true" />
+              <input className="input inbox-search" type="search" value={search} onChange={e => setSearch(e.target.value)}
+                aria-label={tr('Pesquisar conversas', 'Search conversations', 'Sök samtal')}
                 placeholder={lang === 'pt' ? 'Pesquisar…' : lang === 'sv' ? 'Sök…' : 'Search…'} />
-            </div>
+            </label>
             <div className="inbox-thread-list">
               {filteredThreads.map(t => (
-                <button key={t.id} className={`inbox-thread ${activeThread === t.id ? 'active' : ''}`}
+                <button type="button" key={t.id} className={`inbox-thread ${activeThread === t.id ? 'active' : ''}`}
+                  aria-current={activeThread === t.id ? 'true' : undefined}
                   onClick={() => { setActiveThread(t.id); setThreads(prev => prev.map(th => th.id === t.id ? { ...th, unread: 0 } : th)); }}>
-                  <div className="inbox-thread-avatar">
+                  <span className="avatar avatar--sm inbox-thread-avatar" aria-hidden="true">
                     {t.initials}
                     {t.online && <span className="inbox-online-dot" />}
-                  </div>
-                  <div className="inbox-thread-info">
-                    <div className="inbox-thread-top">
+                  </span>
+                  <span className="inbox-thread-info">
+                    <span className="inbox-thread-top">
                       <span className="inbox-thread-name">{t.name}</span>
-                      <span className="inbox-thread-time"><Clock size={11} />{t.time}</span>
-                    </div>
-                    <div className="inbox-thread-bottom">
+                      <span className="inbox-thread-time"><Clock size={12} aria-hidden="true" />{t.time}</span>
+                    </span>
+                    <span className="inbox-thread-bottom">
                       <span className="inbox-thread-last">{t.lastMsg}</span>
                       {t.unread > 0 && <span className="inbox-thread-unread">{t.unread}</span>}
-                    </div>
-                  </div>
+                    </span>
+                  </span>
                 </button>
               ))}
             </div>
           </aside>
 
-          <main className="inbox-chat">
+          <section className="inbox-chat" aria-label={currentThread ? currentThread.name : tr('Conversa', 'Conversation', 'Samtal')}>
             {currentThread ? (
               <>
                 <div className="inbox-chat-header">
-                  <div className="inbox-chat-avatar">{currentThread.initials}</div>
+                  <span className="avatar inbox-chat-avatar" aria-hidden="true">{currentThread.initials}</span>
                   <div>
-                    <p className="inbox-chat-name">{currentThread.name}</p>
+                    <h2 className="inbox-chat-name">{currentThread.name}</h2>
                     <p className="inbox-chat-status">
                       {typing ? (
-                        <span className="inbox-typing"><T pt="A escrever" en="Typing" sv="Skriver" /><span className="inbox-typing-dots"><span /><span /><span /></span></span>
+                        <span className="inbox-typing"><T pt="A escrever" en="Typing" sv="Skriver" /><span className="inbox-typing-dots" aria-hidden="true"><span /><span /><span /></span></span>
                       ) : currentThread.online ? (
-                        <><Circle size={8} className="online-dot" /><T pt="Online" en="Online" sv="Online" /></>
+                        <><Circle size={8} className="online-dot" aria-hidden="true" /><T pt="Online" en="Online" sv="Online" /></>
                       ) : (
                         <T pt="Offline" en="Offline" sv="Offline" />
                       )}
                     </p>
                   </div>
                 </div>
-                <div className="inbox-messages">
+                <div className="inbox-messages" role="log" aria-live="polite">
                   {currentMessages.map(msg => (
                     <motion.div key={msg.id} className={`inbox-bubble-wrap ${msg.from === 'me' ? 'mine' : 'theirs'}`}
                       initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
@@ -213,7 +221,7 @@ const Inbox = () => {
                         {msg.text}
                         <span className="inbox-bubble-time">
                           {msg.time}
-                          {msg.from === 'me' && <CheckCheck size={12} className={`inbox-check ${msg.status === 'read' ? 'read' : ''}`} />}
+                          {msg.from === 'me' && <CheckCheck size={14} className={`inbox-check ${msg.status === 'read' ? 'read' : ''}`} aria-hidden="true" />}
                         </span>
                       </div>
                     </motion.div>
@@ -221,31 +229,27 @@ const Inbox = () => {
                   {typing && (
                     <motion.div className="inbox-bubble-wrap theirs" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
                       <div className="inbox-bubble theirs inbox-typing-bubble">
-                        <span className="inbox-typing-dots"><span /><span /><span /></span>
+                        <span className="inbox-typing-dots" aria-hidden="true"><span /><span /><span /></span>
                       </div>
                     </motion.div>
                   )}
                   <div ref={messagesEndRef} />
                 </div>
                 <div className="inbox-compose">
-                  <div className="inbox-compose-actions">
-                    <button className="inbox-compose-icon" type="button"><Paperclip size={16} /></button>
-                    <button className="inbox-compose-icon" type="button"><Image size={16} /></button>
-                  </div>
-                  <input className="inbox-compose-input" type="text" value={draft} onChange={handleDraftChange}
+                  <input className="input inbox-compose-input" type="text" value={draft} onChange={handleDraftChange}
                     onKeyDown={e => e.key === 'Enter' && handleSend()}
+                    aria-label={lang === 'pt' ? 'Escrever mensagem…' : lang === 'sv' ? 'Skriv ett meddelande…' : 'Write a message…'}
                     placeholder={lang === 'pt' ? 'Escrever mensagem…' : lang === 'sv' ? 'Skriv ett meddelande…' : 'Write a message…'} />
-                  <button className="inbox-compose-icon" type="button"><Smile size={16} /></button>
-                  <button className="inbox-send-btn" onClick={handleSend} disabled={!draft.trim()}><Send size={16} /></button>
+                  <button type="button" className="inbox-send-btn" onClick={handleSend} disabled={!draft.trim()} aria-label={tr('Enviar', 'Send', 'Skicka')}><Send size={18} aria-hidden="true" /></button>
                 </div>
               </>
             ) : (
-              <div className="inbox-empty">
-                <MessageSquare size={48} strokeWidth={1.5} />
+              <div className="empty inbox-empty">
+                <MessageSquare size={48} strokeWidth={1.5} aria-hidden="true" />
                 <p><T pt="Selecciona uma conversa" en="Select a conversation" sv="Välj ett samtal" /></p>
               </div>
             )}
-          </main>
+          </section>
         </div>
       </div>
     </div>

@@ -101,8 +101,8 @@ export const AuthProvider = ({ children }) => {
     const getRoleRedirect = (role) => {
         const r = (role || '').toUpperCase();
         if (r === 'ADMIN') return '/admin';
-        if (['CLIENT', 'MENTEE', 'APPRENTICE'].includes(r)) return '/client';
-        return '/pro'; // MENTOR, MASTER
+        if (['CLIENT', 'MENTEE'].includes(r)) return '/client';   // the resident
+        return '/pro'; // MENTOR, MASTER, APPRENTICE
     };
 
     return (

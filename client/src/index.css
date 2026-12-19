@@ -1,192 +1,213 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&display=swap');
+/* 70.30 app: tokens and base. The look follows the marketing site (its DESIGN.md and site.css):
+   everything is two parts that make one whole. Green is the mentor's 70, orange is the
+   apprentice's 30. Shared pieces (buttons, chips, fields, dialogs) live in styles/ui.css. */
+
+@font-face {
+  font-family: 'Bricolage';
+  src: url('/fonts/bricolage-200_800-normal.woff2') format('woff2');
+  font-weight: 200 800;
+  font-stretch: 75% 100%;
+  font-style: normal;
+  font-display: swap;
+}
 
 :root {
-  /* 70-30 Green & Nature Palette (from frontend_ref) */
-  --green-50: #f0f9f0;
-  --green-100: #d8f0d8;
-  --green-200: #aedcae;
-  --green-300: #7cc67c;
-  --green-400: #52b152;
-  --green-500: #3a9a3a;
-  --green-600: #2e7d2e;
-  --green-700: #235f23;
-  --green-800: #1a471a;
-  --green-900: #0d280d;
+  --paper: #F3F1EA;
+  --paper-2: #E9E6DB;
+  --paper-3: #E1DED2;   /* paper-2, pressed: hover on tiles (muted text keeps 4.5:1) */
+  --white: #FBFAF6;
+  --green: #193730;
+  --green-deep: #10241F;
+  --green-soft: #26493F;
+  --orange: #FF7A2F;
+  --orange-ink: #B4470F;
+  --orange-ink-tone: #A8410D; /* orange ink on paper-2, where #B4470F falls to 4.4:1 */
+  --muted: #56655F;
+  --line: rgba(25, 55, 48, .14);
+  --error: #A32A1B;
+  --ok: #7FD49B;
 
-  --sand-50: #fdfbf7;
-  --sand-100: #f5efe3;
-  --sand-200: #e8dcc5;
+  /* the two parts: 70 and 30. Dark bands swap --c70 to paper. */
+  --c70: var(--green);
+  --c30: var(--orange);
+  --ink: var(--green);
+  --soft: var(--muted);
+  --rule: var(--line);
+  --accent-ink: var(--orange-ink);
 
-  --slate-50: #f8f9fb;
-  --slate-100: #edf0f4;
-  --slate-200: #dce2e9;
-  --slate-300: #b8c4d0;
-  --slate-400: #8a9bb0;
-  --slate-500: #5e7188;
-  --slate-600: #455568;
-  --slate-700: #334155;
-  --slate-800: #1e293b;
-  --slate-900: #0f172a;
+  --r: 12px;
+  --r-lg: 22px;
+  --seam: 4px;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --nav-h: 72px;
+  --pad: clamp(20px, 4vw, 56px);
+  --sec: clamp(56px, 7vw, 104px);
 
-  --white: #ffffff;
-  --gold: #c9a24d;
-  --dark-green: #193730;
+  /* an app is read closer than a landing page: the scale is the site's, one step down */
+  --fs-display: clamp(2.6rem, 1.15rem + 5.3vw, 5.4rem);
+  --fs-h1: clamp(2.1rem, 1.5rem + 2.4vw, 3.5rem);
+  --fs-h2: clamp(1.55rem, 1.28rem + 1.1vw, 2.2rem);
+  --fs-h3: clamp(1.15rem, 1.08rem + .3vw, 1.35rem);
+  --fs-body: clamp(1rem, .97rem + .12vw, 1.0625rem);
+  --fs-small: .9rem;
 
-  /* Semantic aliases (backward compat for other pages) */
-  --color-base: var(--white);
+  /* names the older stylesheets used, kept so nothing falls back to a colour from another brand */
+  --dark-green: var(--green);
+  --gold: var(--orange-ink);
+  --orange-400: var(--orange);
+  --orange-500: var(--orange);
+  --orange-600: var(--orange-ink);
+  --green-50: var(--paper);
+  --green-100: var(--paper-2);
+  --green-200: var(--line);
+  --green-300: var(--ok);
+  --green-400: var(--green-soft);
+  --green-500: var(--green-soft);
+  --green-600: var(--green);
+  --green-700: var(--green);
+  --green-800: var(--green);
+  --green-900: var(--green-deep);
+  --sand-50: var(--white);
+  --sand-100: var(--paper);
+  --sand-200: var(--paper-2);
+  --slate-50: var(--paper);
+  --slate-100: var(--paper-2);
+  --slate-200: var(--line);
+  --slate-300: rgba(25, 55, 48, .28);
+  --slate-400: var(--muted);
+  --slate-500: var(--muted);
+  --slate-600: var(--muted);
+  --slate-700: var(--green);
+  --slate-800: var(--green);
+  --slate-900: var(--green-deep);
+  --color-base: var(--paper);
   --color-surface: var(--white);
-  --color-primary: var(--green-800);
-  --color-primary-light: var(--green-700);
-  --color-accent: var(--green-500);
-  --color-accent-hover: var(--green-600);
-  --color-text-main: var(--slate-800);
-  --color-text-muted: var(--slate-500);
-  --color-border: var(--slate-200);
-  --color-success: #10b981;
-  --color-warning: #f59e0b;
-  --color-danger: #ef4444;
-
-  /* Typography */
-  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
-  --font-body: 'Inter', system-ui, sans-serif;
+  --color-primary: var(--green);
+  --color-primary-light: var(--green-soft);
+  --color-accent: var(--orange);
+  --color-accent-hover: var(--orange);
+  --color-text-main: var(--green);
+  --color-text-muted: var(--muted);
+  --color-border: var(--line);
+  --color-success: var(--green);
+  --color-warning: var(--orange-ink);
+  --color-danger: var(--error);
+  --font-display: 'Bricolage', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: var(--font-display);
   --font-family-display: var(--font-display);
-  --font-family-body: var(--font-body);
-
-  /* Orange accent (used in buttons/badges) */
-  --orange-500: #f97316;
-  --orange-400: #fb923c;
-
-  /* Layout */
-  --radius-sm: 8px;
-  --radius-md: 16px;
-  --radius-lg: 24px;
-  --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 10px 30px -5px rgba(0, 0, 0, 0.08);
-  --shadow-lg: 0 20px 40px -10px rgba(0, 0, 0, 0.15);
-  --transition-speed: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --font-family-body: var(--font-display);
+  --radius-sm: var(--r);
+  --radius-md: var(--r);
+  --radius-lg: var(--r-lg);
+  --shadow-sm: 0 8px 20px -14px rgba(16, 36, 31, .35);
+  --shadow-md: 0 18px 40px -22px rgba(16, 36, 31, .45);
+  --shadow-lg: 0 30px 60px -30px rgba(16, 36, 31, .5);
+  --transition-speed: .2s var(--ease);
+  --ease-out-expo: var(--ease);
 }
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 html {
-  scroll-behavior: smooth;
-  font-size: 16px;
-  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--nav-h) + 16px);
+  overflow-x: clip;
 }
 
 body {
-  font-family: var(--font-body);
-  color: var(--slate-800);
-  background: var(--white);
-  line-height: 1.7;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  font-optical-sizing: auto;
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
 }
 
-img {
-  max-width: 100%;
-  height: auto;
-  display: block;
-}
+img, svg, video, canvas { display: block; max-width: 100%; }
+img { height: auto; }
+ul, ol { list-style: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { background: none; border: 0; cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+hr { border: 0; border-top: 1px solid var(--rule); }
+::selection { background: var(--orange); color: var(--green-deep); }
+[hidden] { display: none !important; }
 
-a {
-  color: inherit;
-  text-decoration: none;
-  transition: color var(--transition-speed);
-}
+/* keyboard focus: one ring everywhere, orange ink on paper and orange on the dark grounds */
+:focus-visible { outline: 3px solid var(--orange-ink); outline-offset: 3px; border-radius: 4px; }
+.band :focus-visible, .footer :focus-visible { outline-color: var(--orange); }
 
-button {
-  cursor: pointer;
-  border: none;
-  background: none;
-  font-family: inherit;
+/* ── type ─────────────────────────────────────────────── */
+h1, h2, .display {
+  font-stretch: 82%;
+  font-weight: 760;
+  letter-spacing: -.035em;
+  line-height: .98;
+  text-wrap: balance;
 }
+h1 { font-size: var(--fs-h1); }
+h2 { font-size: var(--fs-h2); }
+h3 { font-size: var(--fs-h3); font-weight: 680; letter-spacing: -.02em; line-height: 1.12; font-stretch: 90%; }
+h4, h5, h6 { font-size: 1rem; font-weight: 660; line-height: 1.2; }
+.display { font-size: var(--fs-display); line-height: .96; }
+/* the older pages stressed a word with an italic serif; here the stress is the apprentice's orange */
+em, i { font-style: normal; }
+h1 em, h2 em, h3 em { color: var(--accent-ink); }
+strong, b { font-weight: 680; }
+small { font-size: var(--fs-small); }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-body);
-}
-
-em, i {
-  font-family: var(--font-display);
-  font-style: italic;
-}
-
-.page-container {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
+.page-container { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+.page-container > main { flex: 1; padding-top: var(--nav-h); min-width: 0; }
+.page-container > main:focus-visible { outline: 0; }
 
 .placeholder-view {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  height: 50vh;
-  text-align: center;
-  padding: 2rem;
+  display: grid; justify-items: center; align-content: center; gap: 12px;
+  min-height: 50vh; text-align: center; padding: 2rem var(--pad);
 }
+.placeholder-view p { color: var(--soft); }
 
-.placeholder-view h1 {
-  font-size: 2rem;
-  color: var(--green-800);
-  margin-bottom: 0.5rem;
-}
-
-.placeholder-view p {
-  color: var(--slate-500);
-}
-
-/* ── Utility: spinner animation ── */
-@keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-.spin {
-  animation: spin 1s linear infinite;
-}
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { animation: spin 1s linear infinite; }
 
 .dash-loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding: 48px 0;
-  color: var(--slate-400);
-  font-size: 0.9rem;
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  padding: 48px 0; color: var(--soft); font-size: var(--fs-small);
+}
+.demo-loading { min-height: 60vh; font-size: 1rem; }
+/* the waiting mark: a small square split 70/30, turning */
+.demo-loading__mark {
+  width: 22px; height: 22px; border-radius: 6px; flex: none;
+  background: linear-gradient(90deg, var(--green) 0 calc(70% - 1px), transparent 0 calc(70% + 1px), var(--orange) 0);
 }
 
-/* ── Error Boundary ── */
-.error-boundary {
-  display: flex; align-items: center; justify-content: center;
-  min-height: 60vh; padding: 40px 20px;
-}
+/* ── error boundary ───────────────────────────────────── */
+.error-boundary { display: grid; place-items: center; min-height: 60vh; padding: 40px var(--pad); }
 .error-boundary-card {
-  text-align: center; max-width: 400px;
-  background: #fff; padding: 48px 32px; border-radius: 16px;
-  box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+  display: grid; gap: 14px; justify-items: start; width: min(480px, 100%);
+  background: var(--white); border: 1px solid var(--line); border-radius: var(--r-lg);
+  padding: clamp(22px, 3vw, 34px);
 }
-.error-boundary-icon { font-size: 3rem; margin-bottom: 16px; }
-.error-boundary-card h2 { font-size: 1.5rem; color: var(--slate-900); margin-bottom: 8px; }
-.error-boundary-msg { color: var(--slate-500); margin-bottom: 24px; }
-.error-boundary-actions { display: flex; gap: 12px; justify-content: center; }
+.error-boundary-icon { display: none; }
+.error-boundary-msg { color: var(--soft); }
+.error-boundary-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 6px; }
 
-/* ── Accessibility: reduced motion ── */
+@media (max-width: 560px) {
+  :root { --nav-h: 64px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
-    animation-duration: 0.01ms !important;
+    animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: .01ms !important;
     scroll-behavior: auto !important;
   }
-  html { scroll-behavior: auto; }
 }

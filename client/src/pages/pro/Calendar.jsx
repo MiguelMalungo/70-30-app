@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { T, useLang } from '../../context/LanguageContext';
 import { ChevronLeft, ChevronRight, Clock, MapPin, User } from 'lucide-react';
-import imgScheduling from '../../assets/images/smart_scheduling.webp';
 import PageMeta from '../../components/ui/PageMeta';
 import './Calendar.css';
 
@@ -51,78 +50,83 @@ const Calendar = () => {
   return (
     <div className="cal-page">
       <PageMeta title={lang === 'pt' ? 'Calendário' : lang === 'sv' ? 'Kalender' : 'Calendar'} />
-      <div className="cal-hero" style={{ backgroundImage: `linear-gradient(135deg, rgba(25,55,48,0.88) 0%, rgba(13,43,34,0.75) 60%, rgba(25,55,48,0.88) 100%), url(${imgScheduling})`, backgroundSize: 'cover', backgroundPosition: 'top' }}>
-        <div className="container">
-          <p className="cal-overline"><T pt="Agenda profissional" en="Professional schedule" sv="Professionellt schema" /></p>
+      <header className="page-head cal-hero">
+        <div className="container page-head__text">
+          <div className="bar bar--top" aria-hidden="true" />
+          <p className="eyebrow cal-overline"><T pt="Agenda profissional" en="Professional schedule" sv="Professionellt schema" /></p>
           <h1><T pt="Calendário" en="Calendar" sv="Kalender" /></h1>
         </div>
-      </div>
+      </header>
 
       <div className="container cal-body">
         <div className="cal-grid-wrap">
           {/* Calendar */}
-          <div className="cal-card">
+          <section className="panel cal-card" aria-labelledby="cal-month">
             <div className="cal-nav">
-              <button onClick={prevMonth}><ChevronLeft size={20} /></button>
-              <h2>{months[month]} {year}</h2>
-              <button onClick={nextMonth}><ChevronRight size={20} /></button>
+              <button type="button" className="iconbtn" onClick={prevMonth} aria-label={t('Mês anterior', 'Previous month', 'Föregående månad')}><ChevronLeft size={20} aria-hidden="true" /></button>
+              <h2 id="cal-month" aria-live="polite">{months[month]} {year}</h2>
+              <button type="button" className="iconbtn" onClick={nextMonth} aria-label={t('Mês seguinte', 'Next month', 'Nästa månad')}><ChevronRight size={20} aria-hidden="true" /></button>
             </div>
 
-            <div className="cal-weekdays">
+            <div className="cal-weekdays" aria-hidden="true">
               {weekdays.map(w => <div key={w} className="cal-wd">{w}</div>)}
             </div>
 
             <div className="cal-days">
               {cells.map((day, i) => {
-                if (!day) return <div key={`e${i}`} className="cal-day empty" />;
+                if (!day) return <div key={`e${i}`} className="cal-day is-blank" aria-hidden="true" />;
                 const isToday = day === today.getDate() && month === today.getMonth() && year === today.getFullYear();
                 const hasBookings = bookingsForDay(day).length > 0;
                 const isSelected = day === selectedDay;
                 return (
                   <button
+                    type="button"
                     key={day}
                     className={`cal-day ${isToday ? 'today' : ''} ${isSelected ? 'selected' : ''} ${hasBookings ? 'has-bookings' : ''}`}
+                    aria-pressed={isSelected}
+                    aria-current={isToday ? 'date' : undefined}
+                    aria-label={`${day} ${months[month]}${hasBookings ? `, ${t('com reservas', 'with bookings', 'med bokningar')}` : ''}`}
                     onClick={() => setSelectedDay(day)}
                   >
                     {day}
-                    {hasBookings && <span className="cal-dot" />}
+                    {hasBookings && <span className="cal-dot" aria-hidden="true" />}
                   </button>
                 );
               })}
             </div>
-          </div>
+          </section>
 
           {/* Day Detail */}
-          <div className="cal-detail">
-            <h3>
+          <section className="panel panel--tone cal-detail" aria-live="polite">
+            <h2>
               {selectedDay ? `${selectedDay} ${months[month]}` : t('Seleciona um dia', 'Select a day', 'Välj en dag')}
-            </h3>
+            </h2>
             {dayBookings.length > 0 ? (
               <div className="cal-bookings">
                 {dayBookings.map(b => (
-                  <motion.div
+                  <motion.article
                     key={b.id}
                     className={`cal-booking-card status-${b.status}`}
                     initial={{ opacity: 0, x: 12 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ duration: 0.2 }}
                   >
-                    <div className="cal-booking-time"><Clock size={14} />{b.time}</div>
-                    <div className="cal-booking-service">{b.service[lang] ?? b.service.en}</div>
+                    <div className="cal-booking-time"><Clock size={16} aria-hidden="true" />{b.time}</div>
+                    <h3 className="cal-booking-service">{b.service[lang] ?? b.service.en}</h3>
                     <div className="cal-booking-meta">
-                      <span><User size={13} />{b.client}</span>
-                      <span><MapPin size={13} />{b.location}</span>
+                      <span><User size={15} aria-hidden="true" />{b.client}</span>
+                      <span><MapPin size={15} aria-hidden="true" />{b.location}</span>
                     </div>
-                    <span className={`cal-booking-status ${b.status}`}>
+                    <span className={`pill ${b.status === 'confirmed' ? 'pill--on' : 'pill--wait'} cal-booking-status ${b.status}`}>
                       {b.status === 'confirmed' ? t('Confirmado', 'Confirmed', 'Bekräftad') : t('Pendente', 'Pending', 'Väntande')}
                     </span>
-                  </motion.div>
+                  </motion.article>
                 ))}
               </div>
             ) : selectedDay ? (
               <p className="cal-no-bookings"><T pt="Sem reservas neste dia" en="No bookings this day" sv="Inga bokningar denna dag" /></p>
             ) : null}
-          </div>
+          </section>
         </div>
       </div>
     </div>

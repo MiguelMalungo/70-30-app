@@ -23,10 +23,12 @@ class BookingViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         """
-        Return bookings where the user is either the mentor or the mentee.
+        Return bookings where the user is the mentor, the mentee (resident) or the apprentice.
         """
         user = self.request.user
-        return Booking.objects.filter(Q(mentor=user) | Q(mentee=user)).order_by('-start_time')
+        return Booking.objects.filter(
+            Q(mentor=user) | Q(mentee=user) | Q(apprentice=user)
+        ).order_by('-start_time')
 
     @swagger_auto_schema(
         operation_description="Request a new session booking. Validates self-booking, future dates, and double-bookings.",

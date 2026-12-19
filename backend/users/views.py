@@ -151,6 +151,7 @@ class AdminStatsView(APIView):
         total_users = User.objects.count()
         total_mentors = User.objects.filter(user_type=User.UserType.MENTOR).count()
         total_mentees = User.objects.filter(user_type=User.UserType.MENTEE).count()
+        total_apprentices = User.objects.filter(user_type=User.UserType.APPRENTICE).count()
         total_bookings = Booking.objects.count()
         active_sessions = Booking.objects.filter(status=Booking.Status.ACCEPTED).count()
         
@@ -158,6 +159,7 @@ class AdminStatsView(APIView):
             'total_users': total_users,
             'mentors': total_mentors,
             'mentees': total_mentees,
+            'apprentices': total_apprentices,
             'total_bookings': total_bookings,
             'active_bookings': active_sessions
         })

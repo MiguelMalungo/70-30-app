@@ -2,11 +2,12 @@ import React, { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { T, useLang } from '../../context/LanguageContext';
 import {
-  MapPin, Briefcase, Heart, ChevronRight, Check,
+  Briefcase, Check,
   CreditCard, Bell, Wrench, BookOpen, Leaf, Zap,
   Hammer, Paintbrush, Droplets, Settings2,
 } from 'lucide-react';
 import PageMeta from '../../components/ui/PageMeta';
+import Button from '../../components/ui/Button';
 import './Onboarding.css';
 
 const INTEREST_AREAS = [
@@ -36,15 +37,14 @@ const ClientOnboarding = ({ onDone, lang }) => {
 
   return (
     <div className="ob-step">
-      <div className="ob-step-icon"><Heart size={32} /></div>
-      <h2><T pt="Bem-vindo à 70-30!" en="Welcome to 70-30!" sv="Välkommen till 70-30!" /></h2>
+      <h1><T pt="Bem-vindo à 70-30!" en="Welcome to 70-30!" sv="Välkommen till 70-30!" /></h1>
       <p className="ob-step-desc">
         <T pt="Configura as tuas preferências para uma melhor experiência." en="Set up your preferences for a better experience." sv="Konfigurera dina inställningar för en bättre upplevelse." />
       </p>
 
       <div className="ob-section">
-        <h3 className="ob-section-title"><CreditCard size={16} /><T pt="Método de pagamento preferido" en="Preferred payment method" sv="Föredragen betalningsmetod" /></h3>
-        <div className="ob-payment-options">
+        <h2 className="ob-section-title"><CreditCard size={18} aria-hidden="true" /><T pt="Método de pagamento preferido" en="Preferred payment method" sv="Föredragen betalningsmetod" /></h2>
+        <div className="chips ob-payment-options">
           {[
             { key: 'card', pt: 'Cartão de crédito/débito', en: 'Credit/debit card', sv: 'Kredit-/betalkort' },
             { key: 'mbway', pt: 'MB WAY', en: 'MB WAY', sv: 'MB WAY' },
@@ -52,10 +52,12 @@ const ClientOnboarding = ({ onDone, lang }) => {
           ].map(opt => (
             <button
               key={opt.key}
-              className={`ob-payment-btn ${preferredPayment === opt.key ? 'selected' : ''}`}
+              type="button"
+              className={`chip ob-payment-btn ${preferredPayment === opt.key ? 'selected' : ''}`}
+              aria-pressed={preferredPayment === opt.key}
               onClick={() => setPreferredPayment(opt.key)}
             >
-              {preferredPayment === opt.key && <Check size={14} />}
+              {preferredPayment === opt.key && <Check size={16} aria-hidden="true" />}
               {opt[lang] || opt.en}
             </button>
           ))}
@@ -63,23 +65,23 @@ const ClientOnboarding = ({ onDone, lang }) => {
       </div>
 
       <div className="ob-section">
-        <h3 className="ob-section-title"><Bell size={16} /><T pt="Notificações" en="Notifications" sv="Notifikationer" /></h3>
+        <h2 className="ob-section-title"><Bell size={18} aria-hidden="true" /><T pt="Notificações" en="Notifications" sv="Notifikationer" /></h2>
         <div className="ob-notifications">
           {NOTIFICATION_OPTIONS.filter(n => ['booking_updates', 'messages', 'reviews'].includes(n.key)).map(n => (
             <label key={n.key} className="ob-notif-row">
               <span>{n[lang] || n.en}</span>
-              <div className={`ob-toggle ${notifications[n.key] ? 'on' : ''}`} onClick={() => toggle(n.key)}>
-                <div className="ob-toggle-knob" />
-              </div>
+              <span className={`switch ob-toggle ${notifications[n.key] ? 'on' : ''}`}>
+                <input type="checkbox" checked={!!notifications[n.key]} onChange={() => toggle(n.key)} />
+                <span className="switch__track" aria-hidden="true" />
+              </span>
             </label>
           ))}
         </div>
       </div>
 
-      <button className="ob-done-btn" onClick={onDone}>
+      <Button className="ob-done-btn" onClick={onDone}>
         <T pt="Continuar para o painel" en="Continue to dashboard" sv="Fortsätt till panelen" />
-        <ChevronRight size={18} />
-      </button>
+      </Button>
     </div>
   );
 };
@@ -95,33 +97,34 @@ const ProOnboarding = ({ onDone, lang }) => {
 
   return (
     <div className="ob-step">
-      <div className="ob-step-icon pro"><Briefcase size={32} /></div>
-      <h2><T pt="O teu perfil profissional" en="Your professional profile" sv="Din professionella profil" /></h2>
+      <h1><T pt="O teu perfil profissional" en="Your professional profile" sv="Din professionella profil" /></h1>
       <p className="ob-step-desc">
-        <T pt="Diz-nos em que áreas podes ajudar os clientes." en="Tell us which areas you can help clients with." sv="Berätta vilka områden du kan hjälpa kunder med." />
+        <T pt="Diz-nos em que áreas podes ajudar os moradores." en="Tell us which areas you can help residents with." sv="Berätta vilka områden du kan hjälpa invånare med." />
       </p>
 
       <div className="ob-section">
-        <h3 className="ob-section-title"><Wrench size={16} /><T pt="Áreas de especialização" en="Areas of expertise" sv="Expertisområden" /></h3>
+        <h2 className="ob-section-title"><Wrench size={18} aria-hidden="true" /><T pt="Áreas de especialização" en="Areas of expertise" sv="Expertisområden" /></h2>
         <div className="ob-interests-grid">
           {INTEREST_AREAS.map(area => (
             <button
               key={area.key}
+              type="button"
               className={`ob-interest-btn ${selected.includes(area.key) ? 'selected' : ''}`}
+              aria-pressed={selected.includes(area.key)}
               onClick={() => toggleArea(area.key)}
             >
-              <area.Icon size={20} />
+              <area.Icon size={20} aria-hidden="true" />
               <span>{area[lang] || area.en}</span>
-              {selected.includes(area.key) && <Check size={13} className="ob-interest-check" />}
             </button>
           ))}
         </div>
       </div>
 
       <div className="ob-section">
-        <h3 className="ob-section-title"><Briefcase size={16} /><T pt="Anos de experiência" en="Years of experience" sv="Års erfarenhet" /></h3>
+        <h2 className="ob-section-title"><label htmlFor="ob-years"><Briefcase size={18} aria-hidden="true" /><T pt="Anos de experiência" en="Years of experience" sv="Års erfarenhet" /></label></h2>
         <input
-          className="ob-input"
+          id="ob-years"
+          className="input ob-input"
           type="number"
           min="0"
           max="50"
@@ -132,23 +135,23 @@ const ProOnboarding = ({ onDone, lang }) => {
       </div>
 
       <div className="ob-section">
-        <h3 className="ob-section-title"><Bell size={16} /><T pt="Notificações" en="Notifications" sv="Notifikationer" /></h3>
+        <h2 className="ob-section-title"><Bell size={18} aria-hidden="true" /><T pt="Notificações" en="Notifications" sv="Notifikationer" /></h2>
         <div className="ob-notifications">
           {NOTIFICATION_OPTIONS.map(n => (
             <label key={n.key} className="ob-notif-row">
               <span>{n[lang] || n.en}</span>
-              <div className={`ob-toggle ${notifications[n.key] ? 'on' : ''}`} onClick={() => toggleNotif(n.key)}>
-                <div className="ob-toggle-knob" />
-              </div>
+              <span className={`switch ob-toggle ${notifications[n.key] ? 'on' : ''}`}>
+                <input type="checkbox" checked={!!notifications[n.key]} onChange={() => toggleNotif(n.key)} />
+                <span className="switch__track" aria-hidden="true" />
+              </span>
             </label>
           ))}
         </div>
       </div>
 
-      <button className="ob-done-btn" onClick={onDone} disabled={selected.length === 0}>
+      <Button className="ob-done-btn" onClick={onDone} disabled={selected.length === 0}>
         <T pt="Começar a trabalhar" en="Start working" sv="Börja arbeta" />
-        <ChevronRight size={18} />
-      </button>
+      </Button>
       {selected.length === 0 && (
         <p className="ob-hint"><T pt="Selecciona pelo menos uma área" en="Select at least one area" sv="Välj minst ett område" /></p>
       )}
@@ -171,19 +174,19 @@ const Onboarding = () => {
   return (
     <div className="onboarding-page">
       <PageMeta title={lang === 'pt' ? 'Configuração' : lang === 'sv' ? 'Konfiguration' : 'Setup'} />
-      <div className="onboarding-card">
-        <div className="ob-progress">
-          <div className="ob-progress-step done"><Check size={14} /><span><T pt="Conta criada" en="Account created" sv="Konto skapat" /></span></div>
-          <div className="ob-progress-line active" />
-          <div className="ob-progress-step active"><MapPin size={14} /><span><T pt="Preferências" en="Preferences" sv="Inställningar" /></span></div>
-          <div className="ob-progress-line" />
-          <div className="ob-progress-step"><ChevronRight size={14} /><span><T pt="Painel" en="Dashboard" sv="Panel" /></span></div>
-        </div>
+      <div className="container onboarding-wrap">
+        <ol className="ob-progress">
+          <li className="ob-progress-step done"><Check size={14} aria-hidden="true" /><span><T pt="Conta criada" en="Account created" sv="Konto skapat" /></span></li>
+          <li className="ob-progress-step active" aria-current="step"><span><T pt="Preferências" en="Preferences" sv="Inställningar" /></span></li>
+          <li className="ob-progress-step"><span><T pt="Painel" en="Dashboard" sv="Panel" /></span></li>
+        </ol>
+        <div className="panel onboarding-card">
 
         {isPro
           ? <ProOnboarding onDone={handleDone} lang={lang} />
           : <ClientOnboarding onDone={handleDone} lang={lang} />
         }
+        </div>
       </div>
     </div>
   );

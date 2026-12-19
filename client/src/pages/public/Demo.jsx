@@ -26,13 +26,9 @@ const Demo = () => {
     }, [user, navigate]);
 
     return (
-        <div style={{
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            height: '100vh', background: '#193730',
-            color: 'rgba(255,255,255,0.6)', fontFamily: 'var(--font-body, sans-serif)',
-            fontSize: '1rem', letterSpacing: '0.02em',
-        }}>
+        <div className="dash-loading demo-loading" role="status">
             <PageMeta title="Demo" />
+            <span className="spin demo-loading__mark" aria-hidden="true" />
             <T pt="A carregar demo…" en="Loading demo…" sv="Laddar demo…" />
         </div>
     );
