@@ -176,7 +176,7 @@ export const SUBCATEGORIES = {
       price: 89.90,
       duration: { pt: '2 a 3 horas', en: '2 to 3 hours' },
       shortDesc: { pt: 'Instalamos a tua nova sanita com ligação à canalização existente e teste completo.', en: 'We install your new toilet with connection to existing plumbing and full test.' },
-      fullDesc: { pt: 'Substituição completa de sanita: retiramos a antiga, preparamos o local e instalamos a nova com as ligações correctas. Verificamos estanquicidade e funcionamento do mecanismo de descarga. A sanita nova deve ser fornecida pelo cliente ou pode ser adicionada com orçamento separado.', en: 'Complete toilet replacement: we remove the old one, prepare the area and install the new one with correct connections. We verify water tightness and flush mechanism operation. The new toilet should be supplied by the client or can be added with a separate quote.' },
+      fullDesc: { pt: 'Substituição completa de sanita: retiramos a antiga, preparamos o local e instalamos a nova com as ligações correctas. Verificamos estanquicidade e funcionamento do mecanismo de descarga. A sanita nova deve ser fornecida pelo morador ou pode ser adicionada com orçamento separado.', en: 'Complete toilet replacement: we remove the old one, prepare the area and install the new one with correct connections. We verify water tightness and flush mechanism operation. The new toilet should be supplied by the resident or can be added with a separate quote.' },
       included: { pt: ['Remoção da sanita antiga', 'Instalação da nova sanita', 'Ligação à canalização', 'Teste de funcionamento completo'], en: ['Old toilet removal', 'New toilet installation', 'Plumbing connection', 'Full functionality test'] },
       notIncluded: { pt: ['Fornecimento da sanita nova', 'Obras de azulejamento'], en: ['Supply of new toilet', 'Tiling work'] },
     },
@@ -317,7 +317,7 @@ export const SUBCATEGORIES = {
       shortDesc: { pt: 'Pintamos o teu quarto com preparação de paredes, primário e duas demãos de acabamento.', en: 'We paint your bedroom with wall preparation, primer and two coats of finish.' },
       fullDesc: { pt: 'Uma pintura profissional começa sempre com a preparação correcta. Tapamos fendas e furos, lixamos a tinta velha onde necessário, aplicamos primário e damos duas demãos de tinta de qualidade. Protegemos todos os móveis com lonas e limpamos completamente no final.', en: 'A professional paint job always starts with correct preparation. We fill cracks and holes, sand old paint where needed, apply primer and give two coats of quality paint. We protect all furniture with dust sheets and clean thoroughly at the end.' },
       included: { pt: ['Preparação de paredes (massa e lixagem)', 'Primário de aderência', 'Duas demãos de tinta de qualidade', 'Protecção de móveis e chão', 'Limpeza completa final'], en: ['Wall preparation (filler and sanding)', 'Adhesion primer', 'Two coats of quality paint', 'Furniture and floor protection', 'Full final clean-up'] },
-      notIncluded: { pt: ['Tinta (cotação separada ou fornecida pelo cliente)', 'Pintura de tecto (serviço adicional)'], en: ['Paint (separate quote or supplied by client)', 'Ceiling painting (additional service)'] },
+      notIncluded: { pt: ['Tinta (cotação separada ou fornecida pelo morador)', 'Pintura de tecto (serviço adicional)'], en: ['Paint (separate quote or supplied by the resident)', 'Ceiling painting (additional service)'] },
     },
     {
       slug: 'pintura-sala',

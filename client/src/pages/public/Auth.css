@@ -22,7 +22,7 @@
 .reg-role-toggle-btn:hover { transform: translateY(-2px); }
 .reg-role-toggle-btn.client { background: var(--paper-2); color: var(--green); border-radius: var(--r); }
 .reg-role-toggle-btn.mentor { flex-grow: 7; background: var(--green); color: var(--paper); border-radius: var(--r) 4px 4px var(--r); }
-.reg-role-toggle-btn.mentee { flex-grow: 3; background: var(--orange); color: var(--green-deep); border-radius: 4px var(--r) var(--r) 4px; }
+.reg-role-toggle-btn.apprentice { flex-grow: 3; background: var(--orange); color: var(--green-deep); border-radius: 4px var(--r) var(--r) 4px; }
 .reg-role-toggle .client + .mentor { border-radius: 4px; }
 
 /* the card */
@@ -56,8 +56,8 @@
 @media (max-width: 480px) {
   .auth-card { padding: 18px 16px; }
   .reg-role-toggle-btn { flex-basis: 100%; }
-  .reg-role-toggle-btn.mentor, .reg-role-toggle-btn.mentee, .reg-role-toggle .client + .mentor { border-radius: var(--r); }
+  .reg-role-toggle-btn.mentor, .reg-role-toggle-btn.apprentice, .reg-role-toggle .client + .mentor { border-radius: var(--r); }
   .reg-role-toggle--pair .reg-role-toggle-btn { flex-basis: 0; }
   .reg-role-toggle--pair .mentor { border-radius: var(--r) 4px 4px var(--r); }
-  .reg-role-toggle--pair .mentee { border-radius: 4px var(--r) var(--r) 4px; }
+  .reg-role-toggle--pair .apprentice { border-radius: 4px var(--r) var(--r) 4px; }
 }

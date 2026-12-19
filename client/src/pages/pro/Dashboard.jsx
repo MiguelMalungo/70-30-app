@@ -25,7 +25,8 @@ const STATUS_CONFIG = {
 
 // The money model lives in utils/money: the mentor gets 70% of a job's market value (what the
 // resident pays), the apprentice 30% (paid by the autarquia), and the platform nothing.
-const isApprenticeRole = (role) => role === 'APPRENTICE' || role === 'MENTEE';
+// APPRENTICE is an app-only role (demo sign-in); the backend's MENTEE is the resident.
+const isApprenticeRole = (role) => role === 'APPRENTICE';
 const myShare = (price, role) => {
   const split = splitPrice(price);
   return isApprenticeRole(role) ? split.apprentice : split.mentor;
@@ -33,7 +34,7 @@ const myShare = (price, role) => {
 
 const mapBooking = (b) => {
   const start = new Date(b.start_time);
-  const client = b.mentee_name || b.client_name || 'Cliente';
+  const client = b.mentee_name || b.client_name || 'Morador';
   const initials = client.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
   const price = parseFloat(b.price) || 80;
   return {
@@ -87,9 +88,9 @@ const JobDetailsModal = ({ booking, onClose, onAccept, onReject, actionLoading, 
         </div>
         <p className="money-note pro-modal-note">
           <T
-            pt="O cliente paga 70% e isso é o ganho do mentor. Os 30% do aprendiz são pagos pela autarquia. A plataforma não fica com nada."
-            en="The client pays 70%, which is the mentor's payout. The apprentice's 30% is paid by the council. The platform keeps nothing."
-            sv="Kunden betalar 70%, vilket är mentorns utbetalning. Lärlingens 30% betalas av kommunen. Plattformen behåller ingenting."
+            pt="O morador paga 70% e isso é o ganho do mentor. Os 30% do aprendiz são pagos pela autarquia. A plataforma não fica com nada."
+            en="The resident pays 70%, which is the mentor's payout. The apprentice's 30% is paid by the council. The platform keeps nothing."
+            sv="Invånaren betalar 70%, vilket är mentorns utbetalning. Lärlingens 30% betalas av kommunen. Plattformen behåller ingenting."
           />
         </p>
       </div>

@@ -51,7 +51,7 @@ const Home = () => {
     const { lang } = useLang();
     const { user } = useAuth();
     const { trackPageView } = useAnalytics();
-    const servicesLink = user ? '/client/services' : '/register?role=CLIENT';
+    const servicesLink = user ? '/client/services' : '/register?role=MENTEE';
 
     useEffect(() => { trackPageView('home'); }, []);
 
@@ -172,7 +172,7 @@ const Home = () => {
                             </ul>
                             <span className="hero-join-arrow" aria-hidden="true"><ArrowRight size={22} /></span>
                         </Link>
-                        <Link to="/register?role=MENTEE" className="hero-join-btn apprentice">
+                        <Link to="/register?role=APPRENTICE" className="hero-join-btn apprentice">
                             <span className="hero-join-top">
                                 <BookOpen size={22} aria-hidden="true" />
                                 <span className="hero-join-label"><T pt="Quero aprender" en="I want to learn" sv="Jag vill lära mig" /></span>
@@ -343,7 +343,7 @@ const Home = () => {
                     <div className="bar bar--top" aria-hidden="true" />
                     <p className="eyebrow cta-overline"><T pt="Começa hoje" en="Start today" sv="Börja idag" /></p>
                     <h2><T pt={<>O teu serviço, <em>a um toque.</em></>} en={<>Your service, <em>one tap away.</em></>} sv={<>Din tjänst, <em>ett tryck bort.</em></>} /></h2>
-                    <p><T pt="Descarrega a app e acede a centenas de profissionais verificados na tua zona. Grátis para clientes." en="Download the app and access hundreds of verified professionals in your area. Free for clients." sv="Ladda ner appen och få tillgång till hundratals verifierade proffs i ditt område. Gratis för kunder." /></p>
+                    <p><T pt="Pede o serviço de que precisas a profissionais verificados na tua zona. Os moradores pagam 30% menos do que o preço de mercado." en="Request the service you need from verified professionals in your area. Residents pay 30% less than the market price." sv="Beställ tjänsten du behöver av verifierade proffs i ditt område. Invånare betalar 30% mindre än marknadspriset." /></p>
                     <div className="cta cta-actions">
                         <Button as={Link} to={servicesLink} className="btn-cta-green"><T pt="Pedir um serviço" en="Request a service" sv="Begär en tjänst" /></Button>
                         <Link to="/login" className="link btn-cta-ghost"><T pt="Entrar na plataforma" en="Sign in to platform" sv="Logga in på plattformen" /> <ArrowRight size={18} aria-hidden="true" /></Link>

@@ -5,6 +5,7 @@ import { Search, Star, MapPin, Briefcase, Users } from 'lucide-react';
 import { mentorSearchAPI } from '../../services/api';
 import useAnalytics, { AnalyticsEvents } from '../../hooks/useAnalytics';
 import PageMeta from '../../components/ui/PageMeta';
+import { roleLabel, roleTag } from '../../utils/roles';
 import './Community.css';
 
 const MOCK_PROS = [
@@ -22,9 +23,9 @@ const ROLE_FILTER = [
   { key: 'APPRENTICE', pt: 'Aprendizes', en: 'Apprentices', sv: 'Lärlingar' },
 ];
 
-const RoleTag = ({ role }) => (
-  <span className={`tag ${role === 'MENTOR' ? 'tag--70' : 'tag--30'} community-role-tag ${role === 'MENTOR' ? 'mentor' : 'apprentice'}`}>
-    {role === 'MENTOR' ? <T pt="Mentor" en="Mentor" sv="Mentor" /> : <T pt="Aprendiz" en="Apprentice" sv="Lärling" />}
+const RoleTag = ({ role, lang }) => (
+  <span className={`tag ${roleTag(role)} community-role-tag ${role === 'MENTOR' ? 'mentor' : 'apprentice'}`}>
+    {roleLabel(role, lang)}
   </span>
 );
 
@@ -152,7 +153,7 @@ const Community = () => {
                   <span className={`avatar ${pro.role === 'MENTOR' ? '' : 'avatar--30'} community-card-avatar`} aria-hidden="true">{pro.initials}</span>
                   <div className="community-card-meta">
                     <h2 className="community-card-name">{pro.name}</h2>
-                    <RoleTag role={pro.role} />
+                    <RoleTag role={pro.role} lang={lang} />
                   </div>
                   {pro.rating > 0 && <StarRating value={pro.rating} />}
                 </div>

@@ -228,7 +228,7 @@ const MainLayout = () => {
                             <ul className="footer-links">
                                 <li><Link to="/login"><T pt="Entrar" en="Sign In" sv="Logga in" /></Link></li>
                                 <li><Link to="/login?role=MENTOR"><T pt="Entrar como Mentor" en="Join as Mentor" sv="Gå med som Mentor" /></Link></li>
-                                <li><Link to="/login?role=MENTEE"><T pt="Entrar como Aprendiz" en="Join as Apprentice" sv="Gå med som Lärling" /></Link></li>
+                                <li><Link to="/login?role=APPRENTICE"><T pt="Entrar como Aprendiz" en="Join as Apprentice" sv="Gå med som Lärling" /></Link></li>
                             </ul>
                         </div>
                     </div>

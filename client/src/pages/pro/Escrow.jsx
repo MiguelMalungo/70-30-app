@@ -249,7 +249,7 @@ const Escrow = () => {
               <span className="v escrow-detail-value">{escrow.service[lang] ?? escrow.service.en}</span>
             </div>
             <div className="escrow-detail-row">
-              <span className="k escrow-detail-label"><T pt="Cliente" en="Client" sv="Kund" /></span>
+              <span className="k escrow-detail-label"><T pt="Morador" en="Resident" sv="Invånare" /></span>
               <span className="v escrow-detail-value">{escrow.client}</span>
             </div>
             <div className="escrow-detail-row">

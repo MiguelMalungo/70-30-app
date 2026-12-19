@@ -99,7 +99,7 @@ const ProOnboarding = ({ onDone, lang }) => {
     <div className="ob-step">
       <h1><T pt="O teu perfil profissional" en="Your professional profile" sv="Din professionella profil" /></h1>
       <p className="ob-step-desc">
-        <T pt="Diz-nos em que áreas podes ajudar os clientes." en="Tell us which areas you can help clients with." sv="Berätta vilka områden du kan hjälpa kunder med." />
+        <T pt="Diz-nos em que áreas podes ajudar os moradores." en="Tell us which areas you can help residents with." sv="Berätta vilka områden du kan hjälpa invånare med." />
       </p>
 
       <div className="ob-section">

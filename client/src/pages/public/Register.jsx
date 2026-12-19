@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import PageMeta from '../../components/ui/PageMeta';
 import Button from '../../components/ui/Button';
+import { roleLabel, roleTag, roleFromLink } from '../../utils/roles';
 import './Auth.css';
 
 const Register = () => {
@@ -23,11 +24,9 @@ const Register = () => {
     const { lang } = useLang();
     const t = (pt, en, sv) => ({ pt, en, sv }[lang] ?? en);
 
-    // Role comes from URL param: /register?role=CLIENT, MENTOR, or MENTEE
-    const roleFromUrl = searchParams.get('role')?.toUpperCase();
-    const [selectedRole, setSelectedRole] = useState(
-        ['CLIENT', 'MENTOR', 'MENTEE'].includes(roleFromUrl) ? roleFromUrl : null
-    );
+    // Role comes from the link: /register?role=MENTEE (the resident; CLIENT is read the same), MENTOR or APPRENTICE.
+    // The backend knows MENTOR and MENTEE; it has no apprentice type, so an apprentice sign up needs one there.
+    const [selectedRole, setSelectedRole] = useState(roleFromLink(searchParams.get('role')));
 
     const [form, setForm] = useState({
         firstName: '',
@@ -43,8 +42,8 @@ const Register = () => {
     const [success, setSuccess] = useState(false);
     const [submitting, setSubmitting] = useState(false);
 
-    const isClient = selectedRole === 'CLIENT';
-    const isApprentice = selectedRole === 'MENTEE';
+    const isResident = selectedRole === 'MENTEE';
+    const isApprentice = selectedRole === 'APPRENTICE';
 
     const handleChange = (e) => {
         setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -84,7 +83,7 @@ const Register = () => {
                 lastName: form.lastName.trim(),
             });
             setSuccess(true);
-            setTimeout(() => navigate(`/onboarding?role=${selectedRole || 'CLIENT'}`), 1500);
+            setTimeout(() => navigate(`/onboarding?role=${selectedRole || 'MENTEE'}`), 1500);
         } catch (err) {
             const data = err.response?.data;
             if (data && typeof data === 'object') {
@@ -115,7 +114,6 @@ const Register = () => {
         }
     };
 
-    const roleTag = isClient ? '' : isApprentice ? 'tag--30' : 'tag--70';
     const fieldError = (name) => errors[name]
         ? <small className="field__err" id={`err-${name}`}>{errors[name]}</small>
         : null;
@@ -140,19 +138,19 @@ const Register = () => {
 
                     {/* Role badge when role is known; inline toggle when it's not */}
                     {selectedRole ? (
-                        <div className={`tag ${roleTag} auth-role-indicator ${isClient ? 'client' : isApprentice ? 'apprentice' : 'mentor'}`}>
-                            {isClient ? <HomeIcon size={16} aria-hidden="true" /> : isApprentice ? <Sprout size={16} aria-hidden="true" /> : <Award size={16} aria-hidden="true" />}
-                            {isClient ? t('Cliente', 'Client', 'Kund') : isApprentice ? t('Aprendiz', 'Apprentice', 'Lärling') : 'Mentor'}
+                        <div className={`tag ${roleTag(selectedRole)} auth-role-indicator ${isResident ? 'client' : isApprentice ? 'apprentice' : 'mentor'}`}>
+                            {isResident ? <HomeIcon size={16} aria-hidden="true" /> : isApprentice ? <Sprout size={16} aria-hidden="true" /> : <Award size={16} aria-hidden="true" />}
+                            {roleLabel(selectedRole, lang)}
                         </div>
                     ) : (
                         <div className="reg-role-toggle">
                             <button
                                 type="button"
-                                className={`reg-role-toggle-btn client${selectedRole === 'CLIENT' ? ' active' : ''}`}
-                                onClick={() => setSelectedRole('CLIENT')}
+                                className={`reg-role-toggle-btn client${selectedRole === 'MENTEE' ? ' active' : ''}`}
+                                onClick={() => setSelectedRole('MENTEE')}
                             >
                                 <HomeIcon size={18} aria-hidden="true" />
-                                <T pt="Cliente" en="Client" sv="Kund" />
+                                <T pt="Morador" en="Resident" sv="Invånare" />
                             </button>
                             <button
                                 type="button"
@@ -163,8 +161,8 @@ const Register = () => {
                             </button>
                             <button
                                 type="button"
-                                className={`reg-role-toggle-btn mentee${selectedRole === 'MENTEE' ? ' active' : ''}`}
-                                onClick={() => setSelectedRole('MENTEE')}
+                                className={`reg-role-toggle-btn apprentice${selectedRole === 'APPRENTICE' ? ' active' : ''}`}
+                                onClick={() => setSelectedRole('APPRENTICE')}
                             >
                                 <Sprout size={18} aria-hidden="true" />
                                 <T pt="Aprendiz" en="Apprentice" sv="Lärling" />
