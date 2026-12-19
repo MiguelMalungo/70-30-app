@@ -27,8 +27,9 @@
 .nav.scrolled { border-bottom-color: var(--line); }
 .nav-inner { height: 100%; display: flex; align-items: center; gap: clamp(14px, 2vw, 28px); }
 
-.nav-menu { display: flex; align-items: center; justify-content: flex-end; gap: clamp(14px, 2vw, 28px); flex: 1; min-width: 0; }
-.nav-links { display: flex; align-items: center; gap: clamp(12px, 1.6vw, 26px); }
+/* as on the site: the links hold to the logo; the button, then the languages, sit at the right edge */
+.nav-menu { display: flex; align-items: center; justify-content: flex-start; gap: clamp(14px, 2vw, 28px); flex: 1; min-width: 0; }
+.nav-links { display: flex; align-items: center; gap: clamp(12px, 1.6vw, 26px); margin-left: clamp(0px, 1.2vw, 20px); }
 .nav-links a { display: inline-block; font-weight: 560; font-size: .98rem; padding: 8px 0; position: relative; white-space: nowrap; }
 .nav-links a::after {
   content: ''; position: absolute; left: 0; right: 0; bottom: 2px; height: 3px; border-radius: 2px;
@@ -36,7 +37,7 @@
   transform: scaleX(0); transform-origin: left; transition: transform .28s var(--ease);
 }
 .nav-links a:hover::after, .nav-links a[aria-current='page']::after { transform: scaleX(1); }
-.nav-menu-foot { display: flex; align-items: center; gap: 12px; flex: none; }
+.nav-menu-foot { display: flex; align-items: center; gap: 12px; flex: none; margin-left: auto; }
 .nav-tools { display: flex; align-items: center; gap: 8px; flex: none; }
 .nav-auth-controls { display: flex; align-items: center; gap: clamp(12px, 2vw, 24px); margin-left: auto; }
 
@@ -84,13 +85,13 @@ html.menu-open { overflow: hidden; }
     display: none; align-content: start; justify-content: stretch; gap: 28px;
   }
   .nav-menu.is-open { display: grid; }
-  .nav-links { display: grid; gap: 0; }
+  .nav-links { display: grid; gap: 0; margin-left: 0; }
   .nav-links a {
     display: block; font-size: clamp(1.7rem, 7vw, 2.4rem); font-weight: 740; font-stretch: 82%; letter-spacing: -.03em; line-height: 1.05;
     padding: 14px 0; border-bottom: 1px solid var(--line); white-space: normal;
   }
   .nav-links a::after { bottom: -2px; }
-  .nav-menu-foot { flex-wrap: wrap; justify-content: space-between; gap: 16px; }
+  .nav-menu-foot { flex-wrap: wrap; justify-content: space-between; gap: 16px; margin-left: 0; }
   .nav-menu-foot .nav-lang button { min-width: 56px; height: 44px; font-size: .95rem; }
   .nav-menu-foot .nav-cta { flex: 1 1 100%; }
 }
@@ -104,13 +105,13 @@ html.menu-open { overflow: hidden; }
     display: none; align-content: start; justify-content: stretch; gap: 28px;
   }
   .nav--many .nav-menu.is-open { display: grid; }
-  .nav--many .nav-links { display: grid; gap: 0; }
+  .nav--many .nav-links { display: grid; gap: 0; margin-left: 0; }
   .nav--many .nav-links a {
     display: block; font-size: clamp(1.7rem, 7vw, 2.4rem); font-weight: 740; font-stretch: 82%; letter-spacing: -.03em; line-height: 1.05;
     padding: 14px 0; border-bottom: 1px solid var(--line); white-space: normal;
   }
   .nav--many .nav-links a::after { bottom: -2px; }
-  .nav--many .nav-menu-foot { flex-wrap: wrap; justify-content: space-between; gap: 16px; }
+  .nav--many .nav-menu-foot { flex-wrap: wrap; justify-content: space-between; gap: 16px; margin-left: 0; }
   .nav--many .nav-menu-foot .nav-lang button { min-width: 56px; height: 44px; font-size: .95rem; }
   .nav--many .nav-menu-foot .nav-cta { flex: 1 1 100%; }
 }

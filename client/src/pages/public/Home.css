@@ -54,7 +54,7 @@
 .home .steps-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2.4vw, 32px); counter-reset: none; }
 .home .step-card { display: grid; gap: 12px; align-content: start; min-width: 0; }
 .home .step-head { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
-.home .step-number { font-size: 2.4rem; font-weight: 780; font-stretch: 78%; letter-spacing: -.04em; line-height: 1; color: var(--accent-ink); }
+.home .step-number { font-size: 2.4rem; font-weight: 780; font-stretch: 78%; letter-spacing: -.04em; line-height: 1; color: var(--c30); -webkit-text-stroke: 1.5px var(--ink); } /* the site's open step number */
 .home .step-icon { width: 44px; height: 44px; border-radius: var(--r); background: var(--paper-2); display: grid; place-items: center; }
 .home .step-card h3 { font-size: 1.3rem; }
 .home .step-card p { color: var(--soft); line-height: 1.5; }

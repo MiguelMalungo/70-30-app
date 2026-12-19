@@ -17,7 +17,7 @@
 .wz-step.done { color: var(--ink); }
 .wz-step.done .wz-step-circle { background: var(--green); color: var(--paper); }
 .wz-step.active { color: var(--ink); }
-.wz-step.active .wz-step-circle { background: var(--orange); color: var(--green-deep); }
+.wz-step.active .wz-step-circle { background: var(--orange); color: var(--green-deep); box-shadow: inset 0 0 0 1.5px var(--ink); }
 .wz-step-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ── the card ─────────────────────────────────────────── */

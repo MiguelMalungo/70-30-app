@@ -179,13 +179,13 @@ const MainLayout = () => {
                                 </nav>
 
                                 <div className="nav-menu-foot">
-                                    {langSwitch}
                                     {userInfo}
                                     {!user && (
                                         <Button as={Link} to="/login" size="sm" className="nav-cta" onClick={closeMobile}>
                                             <T pt="Entrar" en="Sign in" sv="Logga in" />
                                         </Button>
                                     )}
+                                    {langSwitch}
                                 </div>
                             </div>
 
