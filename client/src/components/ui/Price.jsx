@@ -1,5 +1,5 @@
 import { T } from '../../context/LanguageContext';
-import { splitPrice, eur } from '../../utils/money';
+import { useMoney } from '../../hooks/useMoney';
 
 /**
  * A price as the resident sees it: what they pay (70% of the market value) and, struck through,
@@ -7,7 +7,8 @@ import { splitPrice, eur } from '../../utils/money';
  * `market` is the catalogue price; `from` reads "Pagas a partir de" for a category's lowest price.
  */
 export default function Price({ market, from = false, stack = false, className = '' }) {
-  const { resident } = splitPrice(market);
+  const { split, money } = useMoney();
+  const shown = split(market);   // in kronor when the language is Swedish
   return (
     <span className={`price${stack ? ' price--stack' : ''} ${className}`.trim()}>
       <span className="price__k">
@@ -15,10 +16,10 @@ export default function Price({ market, from = false, stack = false, className =
           ? <T pt="Pagas a partir de" en="You pay from" sv="Du betalar från" />
           : <T pt="Pagas" en="You pay" sv="Du betalar" />}
       </span>{' '}
-      <strong className="price__pay">{eur(resident)}</strong>{' '}
+      <strong className="price__pay">{money(shown.resident)}</strong>{' '}
       <del className="price__market">
         <span className="sr-only"><T pt="Preço de mercado" en="Market price" sv="Marknadspris" /> </span>
-        {eur(market)}
+        {money(shown.market)}
       </del>
     </span>
   );

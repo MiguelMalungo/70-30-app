@@ -12,7 +12,7 @@ import useAnalytics from '../../hooks/useAnalytics';
 import PageMeta from '../../components/ui/PageMeta';
 import Dialog from '../../components/ui/Dialog';
 import Button from '../../components/ui/Button';
-import { splitPrice, eur } from '../../utils/money';
+import { useMoney } from '../../hooks/useMoney';
 import './Dashboard.css';
 
 const STATUS_CONFIG = {
@@ -27,10 +27,8 @@ const STATUS_CONFIG = {
 // resident pays), the apprentice 30% (paid by the autarquia), and the platform nothing.
 // The backend's MENTEE is the resident; APPRENTICE is the apprentice.
 const isApprenticeRole = (role) => role === 'APPRENTICE';
-const myShare = (price, role) => {
-  const split = splitPrice(price);
-  return isApprenticeRole(role) ? split.apprentice : split.mentor;
-};
+// `split` is a job's split in the currency shown (whole kronor in Swedish)
+const myShare = (split, role) => (isApprenticeRole(role) ? split.apprentice : split.mentor);
 
 const mapBooking = (b) => {
   const start = new Date(b.start_time);
@@ -63,7 +61,9 @@ const COLUMNS = [
 ];
 
 const JobDetailsModal = ({ booking, onClose, onAccept, onReject, actionLoading, lang, role }) => {
+  const { split, money } = useMoney();
   if (!booking) return null;
+  const shown = split(booking.price);
   const cfg = STATUS_CONFIG[booking.status] || STATUS_CONFIG.PENDING;
   const StatusIcon = cfg.icon;
   return (
@@ -82,15 +82,15 @@ const JobDetailsModal = ({ booking, onClose, onAccept, onReject, actionLoading, 
       <div className="pro-modal-payout">
         <h3 className="pro-modal-payout-title"><Banknote size={16} aria-hidden="true" /><T pt="Divisão de pagamento" en="Payment split" sv="Betalningsdelning" /></h3>
         <div className="rows pro-modal-payout-rows">
-          <div className="pro-modal-payout-row"><span className="k"><T pt="Valor do trabalho" en="Job value" sv="Jobbets värde" /></span><strong className="v">{eur(booking.price)}</strong></div>
-          <div className={`pro-modal-payout-row is-70${isApprenticeRole(role) ? ' muted' : ' highlight'}`}><span className="k"><span className="dot" aria-hidden="true" />{isApprenticeRole(role) ? <T pt="Mentor (70%)" en="Mentor (70%)" sv="Mentor (70%)" /> : <T pt="O teu ganho (70%)" en="Your payout (70%)" sv="Din utbetalning (70%)" />}</span><span className="v">{eur(splitPrice(booking.price).mentor)}</span></div>
-          <div className={`pro-modal-payout-row is-30${isApprenticeRole(role) ? ' highlight' : ' muted'}`}><span className="k"><span className="dot dot--30" aria-hidden="true" />{isApprenticeRole(role) ? <T pt="O teu ganho (30%)" en="Your payout (30%)" sv="Din utbetalning (30%)" /> : <T pt="Aprendiz (30%)" en="Apprentice (30%)" sv="Lärling (30%)" />}</span><span className="v">{eur(splitPrice(booking.price).apprentice)}</span></div>
+          <div className="pro-modal-payout-row"><span className="k"><T pt="Valor do trabalho" en="Job value" sv="Jobbets värde" /></span><strong className="v">{money(shown.market)}</strong></div>
+          <div className={`pro-modal-payout-row is-70${isApprenticeRole(role) ? ' muted' : ' highlight'}`}><span className="k"><span className="dot" aria-hidden="true" />{isApprenticeRole(role) ? <T pt="Mentor (70%)" en="Mentor (70%)" sv="Mentor (70&nbsp;%)" /> : <T pt="O teu ganho (70%)" en="Your payout (70%)" sv="Din utbetalning (70&nbsp;%)" />}</span><span className="v">{money(shown.mentor)}</span></div>
+          <div className={`pro-modal-payout-row is-30${isApprenticeRole(role) ? ' highlight' : ' muted'}`}><span className="k"><span className="dot dot--30" aria-hidden="true" />{isApprenticeRole(role) ? <T pt="O teu ganho (30%)" en="Your payout (30%)" sv="Din utbetalning (30&nbsp;%)" /> : <T pt="Aprendiz (30%)" en="Apprentice (30%)" sv="Lärling (30&nbsp;%)" />}</span><span className="v">{money(shown.apprentice)}</span></div>
         </div>
         <p className="money-note pro-modal-note">
           <T
             pt="O morador paga 70% e isso é o ganho do mentor. Os 30% do aprendiz são pagos pela autarquia. A plataforma não fica com nada."
             en="The resident pays 70%, which is the mentor's payout. The apprentice's 30% is paid by the council. The platform keeps nothing."
-            sv="Invånaren betalar 70%, vilket är mentorns utbetalning. Lärlingens 30% betalas av kommunen. Plattformen behåller ingenting."
+            sv="Invånaren betalar 70&nbsp;%, vilket är mentorns utbetalning. Lärlingens 30&nbsp;% betalas av kommunen. Plattformen behåller ingenting."
           />
         </p>
       </div>
@@ -115,6 +115,7 @@ const JobDetailsModal = ({ booking, onClose, onAccept, onReject, actionLoading, 
 };
 
 const ProDashboard = () => {
+  const { split, money, sek } = useMoney();
   const { user } = useAuth();
   const { lang } = useLang();
   const { trackPageView } = useAnalytics();
@@ -161,7 +162,7 @@ const ProDashboard = () => {
     setSelectedBooking(null);
   };
 
-  const totalEarned  = bookings.filter(b => b.status === 'COMPLETED').reduce((s, b) => s + myShare(b.price, user?.role), 0);
+  const totalEarned  = bookings.filter(b => b.status === 'COMPLETED').reduce((s, b) => s + myShare(split(b.price), user?.role), 0);
   const activeCount  = bookings.filter(b => b.status === 'ACCEPTED').length;
   const pendingCount = bookings.filter(b => b.status === 'PENDING').length;
   const doneCount    = bookings.filter(b => ['COMPLETED', 'CANCELLED', 'REJECTED'].includes(b.status)).length;
@@ -181,7 +182,7 @@ const ProDashboard = () => {
             <div className="stat pro-stat"><Hourglass size={20} aria-hidden="true" /><strong>{pendingCount}</strong><span><T pt="Pendentes" en="Pending" sv="Väntande" /></span></div>
             <div className="stat pro-stat"><Briefcase size={20} aria-hidden="true" /><strong>{activeCount}</strong><span><T pt="Em curso" en="Active" sv="Aktiva" /></span></div>
             <div className="stat pro-stat"><TrendingUp size={20} aria-hidden="true" /><strong>{doneCount}</strong><span><T pt="Concluídos" en="Done" sv="Klara" /></span></div>
-            <div className="stat pro-stat highlight"><Euro size={20} aria-hidden="true" /><strong>€{totalEarned.toFixed(0)}</strong><span><T pt="Ganhos totais" en="Total earned" sv="Totalt" /></span></div>
+            <div className="stat pro-stat highlight">{sek ? <Banknote size={20} aria-hidden="true" /> : <Euro size={20} aria-hidden="true" />}<strong>{sek ? money(totalEarned) : `€${totalEarned.toFixed(0)}`}</strong><span><T pt="Ganhos totais" en="Total earned" sv="Totalt" /></span></div>
           </div>
         </div>
       </header>
@@ -231,7 +232,7 @@ const ProDashboard = () => {
                           {booking.address && <span className="pro-gig-meta-item"><MapPin size={14} aria-hidden="true" /><span>{booking.address.split(',')[0]}</span></span>}
                         </div>
                         <div className="pro-gig-footer">
-                          <span className="pro-gig-payout"><Banknote size={15} aria-hidden="true" />{eur(myShare(booking.price, user?.role))}</span>
+                          <span className="pro-gig-payout"><Banknote size={15} aria-hidden="true" />{money(myShare(split(booking.price), user?.role))}</span>
                           {col.key === 'PENDING' && (
                             <div className="pro-gig-quick-actions">
                               <button

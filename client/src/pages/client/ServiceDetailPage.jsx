@@ -9,7 +9,7 @@ import { CATEGORIES, SUBCATEGORIES, PROFESSIONALS, getLabel } from '../../data/m
 import { mentorSearchAPI } from '../../services/api';
 import useAnalytics, { AnalyticsEvents } from '../../hooks/useAnalytics';
 import PageMeta from '../../components/ui/PageMeta';
-import { splitPrice, eur } from '../../utils/money';
+import { useMoney } from '../../hooks/useMoney';
 import Button from '../../components/ui/Button';
 import './ServiceDetailPage.css';
 
@@ -35,6 +35,7 @@ const mapBackendPro = (item) => {
 const ServiceDetailPage = () => {
   const { category, sub } = useParams();
   const { lang } = useLang();
+  const { split, money } = useMoney();
   const navigate = useNavigate();
   const { track, trackPageView } = useAnalytics();
 
@@ -162,15 +163,15 @@ const ServiceDetailPage = () => {
               <div className="sdp-price-label">
                 <T pt="Pagas a partir de" en="You pay from" sv="Du betalar från" />
               </div>
-              <div className="sdp-price-value">{eur(splitPrice(service.price).resident)}</div>
+              <div className="sdp-price-value">{money(split(service.price).resident)}</div>
               <dl className="rows sdp-price-split">
                 <div>
                   <dt><T pt="Preço de mercado" en="Market price" sv="Marknadspris" /></dt>
-                  <dd><del>{eur(service.price)}</del></dd>
+                  <dd><del>{money(split(service.price).market)}</del></dd>
                 </div>
                 <div className="is-city">
                   <dt><T pt="A autarquia paga" en="The council pays" sv="Kommunen betalar" /></dt>
-                  <dd>{eur(splitPrice(service.price).city)}</dd>
+                  <dd>{money(split(service.price).city)}</dd>
                 </div>
               </dl>
               <div className="sdp-duration-pill">
@@ -181,7 +182,7 @@ const ServiceDetailPage = () => {
                 <T
                   pt="Preço fixo, confirmado antes de iniciar. A autarquia paga os outros 30%, que são o salário do aprendiz. O mentor recebe o que pagas."
                   en="Fixed price, confirmed before starting. The council pays the other 30%, which is the apprentice's wage. The mentor gets what you pay."
-                  sv="Fast pris, bekräftat innan start. Kommunen betalar de andra 30%, som är lärlingens lön. Mentorn får det du betalar."
+                  sv="Fast pris, bekräftat innan start. Kommunen betalar de andra 30&nbsp;%, som är lärlingens lön. Mentorn får det du betalar."
                 />
               </p>
               <Button
@@ -194,7 +195,7 @@ const ServiceDetailPage = () => {
               <ul className="sdp-trust-badges">
                 <li className="sdp-trust-badge">
                   <ShieldCheck size={17} aria-hidden="true" />
-                  <T pt="100% Verificado" en="100% Verified" sv="100% Verifierad" />
+                  <T pt="100% Verificado" en="100% Verified" sv="100&nbsp;% Verifierad" />
                 </li>
                 <li className="sdp-trust-badge">
                   <CalendarClock size={17} aria-hidden="true" />

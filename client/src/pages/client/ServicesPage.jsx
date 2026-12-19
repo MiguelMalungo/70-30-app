@@ -68,7 +68,7 @@ const ServicesPage = () => {
                 <T
                   pt="Profissionais verificados para todos os serviços domésticos. Pagas 30% menos do que o preço de mercado. A autarquia paga os outros 30%."
                   en="Verified professionals for all home services. You pay 30% less than the market price. The council pays the other 30%."
-                  sv="Verifierade proffs för alla hemtjänster. Du betalar 30% mindre än marknadspriset. Kommunen betalar de andra 30%."
+                  sv="Verifierade proffs för alla hemtjänster. Du betalar 30&nbsp;% mindre än marknadspriset. Kommunen betalar de andra 30&nbsp;%."
                 />
               </p>
             </div>
