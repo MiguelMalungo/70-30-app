@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import PageMeta from '../../components/ui/PageMeta';
 import Button from '../../components/ui/Button';
-import { splitPrice, eur } from '../../utils/money';
+import { useMoney } from '../../hooks/useMoney';
 import useAnalytics, { AnalyticsEvents } from '../../hooks/useAnalytics';
 import { createRateLimiter, sanitizeCardNumber, sanitizeExpiry, sanitizeCVC } from '../../utils/sanitize';
 import './Escrow.css';
@@ -36,6 +36,7 @@ const MOCK_ESCROW = {
 
 const Escrow = () => {
   const { lang } = useLang();
+  const { split: splitShown, money } = useMoney();
   const { addToast } = useNotifications();
   const { track } = useAnalytics();
   const t = (pt, en, sv) => ({ pt, en, sv }[lang] ?? en);
@@ -50,7 +51,7 @@ const Escrow = () => {
   const [paymentDone, setPaymentDone] = useState(false);
 
   const currentIdx = STEPS.findIndex(s => s.key === escrow.status);
-  const split = splitPrice(escrow.market);   // split.resident is what this checkout charges
+  const split = splitShown(escrow.market);   // in kronor in Swedish; the charge itself is in euros
 
   const advanceStep = () => {
     if (animating || currentIdx >= STEPS.length - 1) return;
@@ -201,7 +202,7 @@ const Escrow = () => {
                 </div>
               </div>
               <Button type="submit" block className="escrow-pay-btn" disabled={paymentProcessing} go={paymentProcessing ? spinner : <Lock size={18} />}>
-                {paymentProcessing ? processingLabel : <><T pt="Pagar" en="Pay" sv="Betala" /> {eur(split.resident)}</>}
+                {paymentProcessing ? processingLabel : <><T pt="Pagar" en="Pay" sv="Betala" /> {money(split.resident)}</>}
               </Button>
               <p className="escrow-secure-note">
                 <Lock size={14} aria-hidden="true" />
@@ -213,7 +214,7 @@ const Escrow = () => {
           {payMethod === 'paypal' && !paymentDone && (
             <div className="escrow-alt-pay">
               <Button block className="escrow-paypal-btn" onClick={handlePayment} disabled={paymentProcessing} go={paymentProcessing ? spinner : undefined}>
-                {paymentProcessing ? processingLabel : <><T pt="Pagar" en="Pay" sv="Betala" /> {eur(split.resident)} <T pt="com PayPal" en="with PayPal" sv="med PayPal" /></>}
+                {paymentProcessing ? processingLabel : <><T pt="Pagar" en="Pay" sv="Betala" /> {money(split.resident)} <T pt="com PayPal" en="with PayPal" sv="med PayPal" /></>}
               </Button>
             </div>
           )}
@@ -221,7 +222,7 @@ const Escrow = () => {
           {payMethod === 'bank' && !paymentDone && (
             <div className="escrow-alt-pay">
               <Button block className="escrow-mbway-btn" onClick={handlePayment} disabled={paymentProcessing} go={paymentProcessing ? spinner : undefined}>
-                {paymentProcessing ? processingLabel : <><T pt="Pagar" en="Pay" sv="Betala" /> {eur(split.resident)} <T pt="com MB Way" en="with MB Way" sv="med MB Way" /></>}
+                {paymentProcessing ? processingLabel : <><T pt="Pagar" en="Pay" sv="Betala" /> {money(split.resident)} <T pt="com MB Way" en="with MB Way" sv="med MB Way" /></>}
               </Button>
             </div>
           )}
@@ -258,23 +259,23 @@ const Escrow = () => {
             </div>
             <div className="escrow-detail-row total">
               <span className="k escrow-detail-label"><T pt="Preço de mercado" en="Market price" sv="Marknadspris" /></span>
-              <span className="v escrow-detail-value">{eur(split.market)}</span>
+              <span className="v escrow-detail-value">{money(split.market)}</span>
             </div>
             <div className="escrow-detail-row highlight">
-              <span className="k escrow-detail-label"><T pt="Pagas (70%)" en="You pay (70%)" sv="Du betalar (70%)" /></span>
-              <span className="v escrow-detail-value bold">{eur(split.resident)}</span>
+              <span className="k escrow-detail-label"><T pt="Pagas (70%)" en="You pay (70%)" sv="Du betalar (70&nbsp;%)" /></span>
+              <span className="v escrow-detail-value bold">{money(split.resident)}</span>
             </div>
             <div className="escrow-detail-row is-30">
-              <span className="k escrow-detail-label"><T pt="A autarquia paga (30%)" en="The council pays (30%)" sv="Kommunen betalar (30%)" /></span>
-              <span className="v escrow-detail-value">{eur(split.city)}</span>
+              <span className="k escrow-detail-label"><T pt="A autarquia paga (30%)" en="The council pays (30%)" sv="Kommunen betalar (30&nbsp;%)" /></span>
+              <span className="v escrow-detail-value">{money(split.city)}</span>
             </div>
             <div className="escrow-detail-row is-70 escrow-share">
-              <span className="k escrow-detail-label"><span className="dot" aria-hidden="true" /><span><T pt="O mentor recebe (70%)" en="The mentor gets (70%)" sv="Mentorn får (70%)" /></span></span>
-              <span className="v escrow-detail-value payout">{eur(split.mentor)}</span>
+              <span className="k escrow-detail-label"><span className="dot" aria-hidden="true" /><span><T pt="O mentor recebe (70%)" en="The mentor gets (70%)" sv="Mentorn får (70&nbsp;%)" /></span></span>
+              <span className="v escrow-detail-value payout">{money(split.mentor)}</span>
             </div>
             <div className="escrow-detail-row is-30">
-              <span className="k escrow-detail-label"><span className="dot dot--30" aria-hidden="true" /><span><T pt="O aprendiz recebe (30%, pago pela autarquia)" en="The apprentice gets (30%, paid by the council)" sv="Lärlingen får (30%, betalt av kommunen)" /></span></span>
-              <span className="v escrow-detail-value">{eur(split.apprentice)}</span>
+              <span className="k escrow-detail-label"><span className="dot dot--30" aria-hidden="true" /><span><T pt="O aprendiz recebe (30%, pago pela autarquia)" en="The apprentice gets (30%, paid by the council)" sv="Lärlingen får (30&nbsp;%, betalt av kommunen)" /></span></span>
+              <span className="v escrow-detail-value">{money(split.apprentice)}</span>
             </div>
           </div>
 
@@ -282,7 +283,7 @@ const Escrow = () => {
             <T
               pt="Pagas 30% menos do que o preço de mercado. A autarquia paga os outros 30%, que são o salário do aprendiz. O mentor recebe o que pagas. A plataforma não fica com nada."
               en="You pay 30% less than the market price. The council pays the other 30%, which is the apprentice's wage. The mentor gets what you pay. The platform keeps nothing."
-              sv="Du betalar 30% mindre än marknadspriset. Kommunen betalar de andra 30%, som är lärlingens lön. Mentorn får det du betalar. Plattformen behåller ingenting."
+              sv="Du betalar 30&nbsp;% mindre än marknadspriset. Kommunen betalar de andra 30&nbsp;%, som är lärlingens lön. Mentorn får det du betalar. Plattformen behåller ingenting."
             />
           </p>
 

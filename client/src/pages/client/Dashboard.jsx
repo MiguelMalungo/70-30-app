@@ -106,7 +106,7 @@ const Dashboard = () => {
                 <T
                   pt="O que precisas hoje? Pagas 30% menos do que o preço de mercado. A autarquia paga os outros 30%."
                   en="What do you need today? You pay 30% less than the market price. The council pays the other 30%."
-                  sv="Vad behöver du idag? Du betalar 30% mindre än marknadspriset. Kommunen betalar de andra 30%."
+                  sv="Vad behöver du idag? Du betalar 30&nbsp;% mindre än marknadspriset. Kommunen betalar de andra 30&nbsp;%."
                 />
               </p>
             </div>
@@ -236,11 +236,11 @@ const Dashboard = () => {
           <div className="facts__in dash-trust-items">
             <div className="facts__item dash-trust-item">
               <Landmark size={20} aria-hidden="true" />
-              <strong><T pt="A autarquia paga 30%" en="The council pays 30%" sv="Kommunen betalar 30%" /></strong>
+              <strong><T pt="A autarquia paga 30%" en="The council pays 30%" sv="Kommunen betalar 30&nbsp;%" /></strong>
             </div>
             <div className="facts__item dash-trust-item">
               <CheckCircle size={20} aria-hidden="true" />
-              <strong><T pt="Profissionais 100% verificados" en="100% verified professionals" sv="100% verifierade proffs" /></strong>
+              <strong><T pt="Profissionais 100% verificados" en="100% verified professionals" sv="100&nbsp;% verifierade proffs" /></strong>
             </div>
             <div className="facts__item dash-trust-item">
               <AlertCircle size={20} aria-hidden="true" />

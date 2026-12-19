@@ -10,7 +10,7 @@ import { bookingsAPI } from '../../services/api';
 import { CATEGORIES, SUBCATEGORIES, PROFESSIONALS, getLabel } from '../../data/mockData';
 import PageMeta from '../../components/ui/PageMeta';
 import Price from '../../components/ui/Price';
-import { splitPrice, eur } from '../../utils/money';
+import { useMoney } from '../../hooks/useMoney';
 import Button from '../../components/ui/Button';
 import useAnalytics, { AnalyticsEvents } from '../../hooks/useAnalytics';
 import { sanitizeText, sanitizeAddress } from '../../utils/sanitize';
@@ -44,6 +44,7 @@ const Wizard = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { lang } = useLang();
+  const { split, money } = useMoney();
 
   const { track } = useAnalytics();
   const preCategory = searchParams.get('category') || '';
@@ -468,22 +469,22 @@ const Wizard = () => {
                       <span className="wz-summary-label">
                         <T pt="Preço de mercado" en="Market price" sv="Marknadspris" />
                       </span>
-                      <span className="wz-summary-value"><del>{eur(sub.price)}</del></span>
+                      <span className="wz-summary-value"><del>{money(split(sub.price).market)}</del></span>
                     </div>
                     <div className="wz-summary-row">
                       <span className="wz-summary-label">
-                        <T pt="A autarquia paga (30%)" en="The council pays (30%)" sv="Kommunen betalar (30%)" />
+                        <T pt="A autarquia paga (30%)" en="The council pays (30%)" sv="Kommunen betalar (30&nbsp;%)" />
                       </span>
-                      <span className="wz-summary-value wz-summary-city">{eur(splitPrice(sub.price).city)}</span>
+                      <span className="wz-summary-value wz-summary-city">{money(split(sub.price).city)}</span>
                     </div>
                   </>
                 )}
                 <div className="wz-summary-row wz-summary-price-row">
                   <span className="wz-summary-label">
-                    <T pt="Pagas (70%)" en="You pay (70%)" sv="Du betalar (70%)" />
+                    <T pt="Pagas (70%)" en="You pay (70%)" sv="Du betalar (70&nbsp;%)" />
                   </span>
                   <span className="wz-summary-price">
-                    {sub ? eur(splitPrice(sub.price).resident) : <T pt="Por indicar" en="Not set" sv="Ej angivet" />}
+                    {sub ? money(split(sub.price).resident) : <T pt="Por indicar" en="Not set" sv="Ej angivet" />}
                     <span className="wz-summary-note">
                       <T pt=" (fixo)" en=" (fixed)" sv=" (fast)" />
                     </span>
