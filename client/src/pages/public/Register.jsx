@@ -25,7 +25,6 @@ const Register = () => {
     const t = (pt, en, sv) => ({ pt, en, sv }[lang] ?? en);
 
     // Role comes from the link: /register?role=MENTEE (the resident; CLIENT is read the same), MENTOR or APPRENTICE.
-    // The backend knows MENTOR and MENTEE; it has no apprentice type, so an apprentice sign up needs one there.
     const [selectedRole, setSelectedRole] = useState(roleFromLink(searchParams.get('role')));
 
     const [form, setForm] = useState({

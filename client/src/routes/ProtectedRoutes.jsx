@@ -2,12 +2,11 @@ import React from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
-// Backend uses MENTOR/MENTEE; frontend routes previously used MASTER/APPRENTICE.
-// This helper normalizes so both conventions work.
+// Backend types: MENTOR, MENTEE (the resident), APPRENTICE and ADMIN. MASTER is an older app name
+// for the mentor. The apprentice is its own pro-side role, not a resident.
 const normalizeRole = (role) => {
     const r = (role || '').toUpperCase();
     if (r === 'MASTER') return 'MENTOR';
-    if (r === 'APPRENTICE') return 'MENTEE';
     return r;
 };
 

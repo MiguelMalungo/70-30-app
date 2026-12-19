@@ -50,7 +50,7 @@ const AppRoutes = () => {
                     <Route path="/demo" element={<Demo />} />
                     <Route path="/onboarding" element={<Onboarding />} />
 
-                    {/* Client Protected Routes */}
+                    {/* Resident routes (MENTEE; CLIENT is the app's older name). An apprentice may book too. */}
                     <Route element={<ProtectedRoute allowedRoles={['CLIENT', 'MENTEE', 'APPRENTICE']} />}>
                         <Route path="/client" element={<ClientDashboard />} />
                         <Route path="/client/services" element={<ServicesPage />} />
@@ -63,8 +63,8 @@ const AppRoutes = () => {
                         <Route path="/client/escrow" element={<Escrow />} />
                     </Route>
 
-                    {/* Pro Protected Routes (Mentor & Mentee) */}
-                    <Route element={<ProtectedRoute allowedRoles={['MENTOR', 'MENTEE', 'MASTER', 'APPRENTICE']} />}>
+                    {/* Pro routes: the mentor and the apprentice */}
+                    <Route element={<ProtectedRoute allowedRoles={['MENTOR', 'MASTER', 'APPRENTICE']} />}>
                         <Route path="/pro" element={<ProDashboard />} />
                         <Route path="/pro/community" element={<Community />} />
                         <Route path="/pro/inbox" element={<Inbox />} />

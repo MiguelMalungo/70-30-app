@@ -43,7 +43,8 @@ class User(AbstractUser):
         Enumeration for user types available in the system.
         """
         MENTOR = 'MENTOR', _('Mentor')
-        MENTEE = 'MENTEE', _('Mentee')
+        MENTEE = 'MENTEE', _('Resident')          # the person who books and pays 70%
+        APPRENTICE = 'APPRENTICE', _('Apprentice')  # works beside a mentor; paid 30% by the autarquia
         ADMIN = 'ADMIN', _('Admin')
 
     user_type = models.CharField(

@@ -25,7 +25,7 @@ const STATUS_CONFIG = {
 
 // The money model lives in utils/money: the mentor gets 70% of a job's market value (what the
 // resident pays), the apprentice 30% (paid by the autarquia), and the platform nothing.
-// APPRENTICE is an app-only role (demo sign-in); the backend's MENTEE is the resident.
+// The backend's MENTEE is the resident; APPRENTICE is the apprentice.
 const isApprenticeRole = (role) => role === 'APPRENTICE';
 const myShare = (price, role) => {
   const split = splitPrice(price);

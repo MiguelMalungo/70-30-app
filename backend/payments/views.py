@@ -12,6 +12,7 @@ from rest_framework.views import APIView
 
 from bookings.models import Booking
 from .models import EscrowPayment
+from .money import resident_amount, to_cents
 from .serializers import CreatePaymentIntentSerializer, EscrowPaymentSerializer
 
 logger = logging.getLogger(__name__)
@@ -64,8 +65,9 @@ class CreatePaymentIntentView(APIView):
                 status=status.HTTP_409_CONFLICT,
             )
 
-        # Convert amount to cents for Stripe
-        amount_cents = int(booking.price * 100)
+        # The resident pays 70% of the market price; the autarquia funds the other 30% outside Stripe
+        resident_pays = resident_amount(booking.price)
+        amount_cents = to_cents(resident_pays)
 
         # Map payment method to Stripe payment_method_types
         stripe_pm_types = ['card']
@@ -99,7 +101,7 @@ class CreatePaymentIntentView(APIView):
             booking=booking,
             defaults={
                 'stripe_payment_intent_id': intent.id,
-                'amount': booking.price,
+                'amount': resident_pays,
                 'currency': 'eur',
                 'status': EscrowPayment.Status.PENDING,
                 'payment_method': payment_method_type,

@@ -149,3 +149,24 @@ class BookingAPITest(APITestCase):
         
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn("The mentor is already booked for this time slot.", str(response.data))
+
+    def test_apprentice_sees_the_jobs_they_work_on(self):
+        """A booking's apprentice can list it; the API shows the apprentice but won't take one from the request."""
+        apprentice = User.objects.create_user(username='apprentice_user', password='password123', user_type='APPRENTICE')
+        booking = Booking.objects.create(
+            mentor=self.mentor, mentee=self.mentee, skill=self.skill,
+            start_time=self.future_start, end_time=self.future_end, apprentice=apprentice,
+        )
+        self.client.force_authenticate(user=apprentice)
+        response = self.client.get('/api/bookings/')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        rows = response.data['results'] if isinstance(response.data, dict) else response.data
+        self.assertEqual([r['id'] for r in rows], [booking.id])
+        self.assertEqual(rows[0]['apprentice_name'], 'apprentice_user')
+
+        self.client.force_authenticate(user=self.mentee)
+        data = dict(self.booking_data, apprentice=apprentice.id,
+                    start_time=self.future_start + timedelta(days=1), end_time=self.future_end + timedelta(days=1))
+        response = self.client.post('/api/bookings/', data)
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertIsNone(Booking.objects.get(id=response.data['id']).apprentice)

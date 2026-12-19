@@ -1,6 +1,5 @@
-// Human labels for the roles. The backend has MENTOR, MENTEE and ADMIN, and MENTEE is the resident
-// (a booking's `mentee` is the person who books). CLIENT is the app's older name for the resident.
-// APPRENTICE exists only in the app (demo sign-in and mock lists); the backend has no apprentice type.
+// Human labels for the roles. The backend has MENTOR, MENTEE (the resident: a booking's `mentee` is the
+// person who books), APPRENTICE and ADMIN. CLIENT is the app's older name for the resident.
 const ROLE_LABELS = {
   CLIENT:     { pt: 'Morador',       en: 'Resident',      sv: 'Invånare' },
   MENTEE:     { pt: 'Morador',       en: 'Resident',      sv: 'Invånare' },
