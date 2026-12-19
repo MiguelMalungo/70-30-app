@@ -13,6 +13,8 @@ export default defineConfig({
   },
   test: {
     globals: true,
+    // Unit tests live in src/. The Playwright specs in e2e/ run under `npx playwright test`, not vitest.
+    include: ['src/**/*.{test,spec}.{js,jsx}'],
     environment: 'jsdom',
     setupFiles: './src/setupTests.js',
   },
